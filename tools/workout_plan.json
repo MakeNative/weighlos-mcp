@@ -1,0 +1,360 @@
+{
+  "name": "workout_plan",
+  "title": "Make a workout plan",
+  "description": "Make a workout plan of 1 to 7 days for an adult with exercises from the Weighlos catalogue, chosen by the Weighlos AI for level, goal, equipment and session length. Keeps a rest day in 7 days and leaves out exercises that strain an injured area. Returns every day with exercises, sets, repetitions or seconds, and rest, without weights. Weighlos keeps the plan for 30 days without personal data. No plan under 18 or during pregnancy or breastfeeding.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "age_years": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 120
+      },
+      "days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7,
+        "description": "Number of days; default 7."
+      },
+      "sessions": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7,
+        "description": "Default in 7 days 3 for beginners, otherwise 4."
+      },
+      "level": {
+        "type": "string",
+        "enum": [
+          "beginner",
+          "intermediate",
+          "advanced"
+        ],
+        "description": "Default beginner."
+      },
+      "goal": {
+        "type": "string",
+        "enum": [
+          "weight_loss",
+          "muscle_gain",
+          "endurance",
+          "flexibility",
+          "general_fitness",
+          "strength",
+          "cardio"
+        ],
+        "description": "Default general_fitness."
+      },
+      "minutes_per_session": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 120,
+        "description": "Default 45."
+      },
+      "place": {
+        "type": "string",
+        "enum": [
+          "home",
+          "gym",
+          "calisthenics_park"
+        ],
+        "description": "Default home."
+      },
+      "equipment": {
+        "type": "array",
+        "maxItems": 27,
+        "items": {
+          "type": "string",
+          "enum": [
+            "dumbbells",
+            "barbell",
+            "kettlebell",
+            "resistance_bands",
+            "pull_up_bar",
+            "bench",
+            "cable_machine",
+            "cardio_machine",
+            "yoga_mat",
+            "medicine_ball",
+            "foam_roller",
+            "trx",
+            "jump_rope",
+            "box",
+            "smith_machine",
+            "leg_press",
+            "treadmill",
+            "stationary_bike",
+            "rowing_machine",
+            "lat_pulldown_machine",
+            "chest_press_machine",
+            "ab_wheel",
+            "stability_ball",
+            "dip_bars",
+            "rings",
+            "parallettes",
+            "battle_rope"
+          ]
+        }
+      },
+      "injured_areas": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "enum": [
+            "knee",
+            "lower_back",
+            "shoulder",
+            "wrist",
+            "ankle",
+            "hip",
+            "neck",
+            "elbow"
+          ]
+        }
+      },
+      "pregnant_or_breastfeeding": {
+        "type": "boolean"
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' or 'en'."
+      }
+    },
+    "required": [
+      "age_years"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "under_18",
+          "pregnancy_or_breastfeeding",
+          "no_exercises",
+          "budget_used_up",
+          "too_slow",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "days": {
+        "type": "integer"
+      },
+      "sessions": {
+        "type": "integer"
+      },
+      "level": {
+        "type": "string",
+        "enum": [
+          "beginner",
+          "intermediate",
+          "advanced"
+        ]
+      },
+      "goal": {
+        "type": "string",
+        "enum": [
+          "weight_loss",
+          "muscle_gain",
+          "endurance",
+          "flexibility",
+          "general_fitness",
+          "strength",
+          "cardio"
+        ]
+      },
+      "minutes_per_session": {
+        "type": "integer"
+      },
+      "place": {
+        "type": "string",
+        "enum": [
+          "home",
+          "gym",
+          "calisthenics_park"
+        ]
+      },
+      "equipment": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "plan": {
+        "type": "array",
+        "maxItems": 7,
+        "items": {
+          "type": "object",
+          "properties": {
+            "day": {
+              "type": "integer"
+            },
+            "rest_day": {
+              "type": "boolean"
+            },
+            "focus": {
+              "type": "string",
+              "enum": [
+                "upper_body",
+                "lower_body",
+                "full_body",
+                "cardio"
+              ]
+            },
+            "focus_name": {
+              "type": "string"
+            },
+            "minutes": {
+              "type": "integer"
+            },
+            "exercises": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "sets": {
+                    "type": "integer"
+                  },
+                  "reps": {
+                    "type": "integer"
+                  },
+                  "seconds": {
+                    "type": "integer"
+                  },
+                  "rest_seconds": {
+                    "type": "integer"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "continuous",
+                      "sets_reps",
+                      "rounds",
+                      "hold"
+                    ],
+                    "description": "How the exercise is done: continuous (minutes in one go), sets_reps, rounds or hold"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "assumed": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "level",
+            "sessions",
+            "minutes",
+            "goal",
+            "equipment"
+          ]
+        }
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "plan_link": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      },
+      "continue_link": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Make a workout plan",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "noauth"
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "noauth"
+      }
+    ]
+  }
+}

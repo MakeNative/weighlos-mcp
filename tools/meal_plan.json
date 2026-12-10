@@ -1,0 +1,390 @@
+{
+  "name": "meal_plan",
+  "title": "Make a meal plan",
+  "description": "Make a meal plan of 1 to 7 days for an adult with dishes from the Weighlos recipe catalogue, for a given daily calorie amount or one calculated from height, weight, sex, sport and goal. The Weighlos AI picks dishes that fit diet, allergies and dislikes and writes one when none fits. Never below 800 kcal a day or below the basal metabolic rate. Returns the dishes of every day with calories, protein, cooking time and ingredients. Weighlos keeps the plan for 30 days without personal data. No plan under 18, during pregnancy or breastfeeding, or for losing weight with a BMI below 18.5. Optional: plan_name (up to 60 characters), shown in the app, and plan_description (up to 200), in the chat's language; no weekdays, weight or health promises, or personal details like first names.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "age_years": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 120
+      },
+      "days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7,
+        "description": "Number of days; default 7."
+      },
+      "daily_kcal": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "Required without height_cm and weight_kg."
+      },
+      "height_cm": {
+        "type": "number",
+        "minimum": 100,
+        "maximum": 250
+      },
+      "weight_kg": {
+        "type": "number",
+        "minimum": 30,
+        "maximum": 350
+      },
+      "sex": {
+        "type": "string",
+        "enum": [
+          "female",
+          "male",
+          "diverse"
+        ],
+        "description": "Leave out if unknown."
+      },
+      "sport_minutes_per_week": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10080
+      },
+      "goal": {
+        "type": "string",
+        "enum": [
+          "lose",
+          "maintain",
+          "gain"
+        ],
+        "description": "Default lose."
+      },
+      "pace_kg_per_week": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Default 0.5."
+      },
+      "pregnant_or_breastfeeding": {
+        "type": "boolean"
+      },
+      "diet": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "vegetarian",
+          "vegan",
+          "pescetarian",
+          "keto",
+          "paleo",
+          "mediterranean",
+          "low_carb",
+          "high_protein",
+          "gluten_free",
+          "dairy_free"
+        ],
+        "description": "Default standard."
+      },
+      "allergies": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "description": "Single words."
+      },
+      "dislikes": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "description": "Single words."
+      },
+      "cuisines": {
+        "type": "array",
+        "maxItems": 5,
+        "items": {
+          "type": "string",
+          "enum": [
+            "italian",
+            "asian",
+            "mexican",
+            "mediterranean",
+            "indian",
+            "american",
+            "french",
+            "japanese",
+            "thai",
+            "greek",
+            "german",
+            "chinese",
+            "korean",
+            "spanish",
+            "middle_eastern"
+          ]
+        }
+      },
+      "max_cooking_minutes": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 180
+      },
+      "meals": {
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+          "type": "string",
+          "enum": [
+            "breakfast",
+            "lunch",
+            "dinner",
+            "snack"
+          ]
+        },
+        "description": "At least two main meals; default the three."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' or 'en'."
+      },
+      "plan_name": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "plan_description": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "age_years"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "under_18",
+          "pregnancy_or_breastfeeding",
+          "underweight",
+          "diet_in_app",
+          "no_dishes",
+          "budget_used_up",
+          "too_slow",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "days": {
+        "type": "integer"
+      },
+      "diet": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "vegetarian",
+          "vegan",
+          "pescetarian",
+          "keto",
+          "paleo",
+          "mediterranean",
+          "low_carb",
+          "high_protein",
+          "gluten_free",
+          "dairy_free"
+        ]
+      },
+      "daily_target_kcal": {
+        "type": "number"
+      },
+      "kcal_raised": {
+        "type": "boolean"
+      },
+      "kcal_capped": {
+        "type": "boolean"
+      },
+      "plan": {
+        "type": "array",
+        "maxItems": 7,
+        "items": {
+          "type": "object",
+          "properties": {
+            "day": {
+              "type": "integer"
+            },
+            "kcal": {
+              "type": "number"
+            },
+            "protein_g": {
+              "type": "number"
+            },
+            "dishes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "meal": {
+                    "type": "string",
+                    "enum": [
+                      "breakfast",
+                      "lunch",
+                      "dinner",
+                      "snack"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kcal": {
+                    "type": "number"
+                  },
+                  "protein_g": {
+                    "type": "number"
+                  },
+                  "carbs_g": {
+                    "type": "number"
+                  },
+                  "fat_g": {
+                    "type": "number"
+                  },
+                  "minutes": {
+                    "type": "integer"
+                  },
+                  "ingredients": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "more_ingredients": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "missing_meals": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ingredients_shortened": {
+        "type": "boolean"
+      },
+      "assumed": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "sex",
+            "activity",
+            "goal"
+          ]
+        }
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "plan_link": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      },
+      "continue_link": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Make a meal plan",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "noauth"
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "noauth"
+      }
+    ]
+  }
+}

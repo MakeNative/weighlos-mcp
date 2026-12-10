@@ -1,0 +1,186 @@
+{
+  "name": "week_progress",
+  "title": "My week",
+  "description": "Read the last 7 days of the connected Weighlos account up to today: the days with diary entries, the days within the calorie goal, the average calories against the goal, and the weigh-ins with the change over these days.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "from": {
+        "type": "string"
+      },
+      "to": {
+        "type": "string"
+      },
+      "days": {
+        "type": "array",
+        "maxItems": 7,
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "logged": {
+              "type": "boolean"
+            },
+            "eaten_kcal": {
+              "type": "number"
+            },
+            "goal_kcal": {
+              "type": "number"
+            },
+            "on_target": {
+              "type": "boolean"
+            },
+            "weight_kg": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "date",
+            "logged",
+            "on_target"
+          ]
+        }
+      },
+      "logged_days": {
+        "type": "integer"
+      },
+      "on_target_days": {
+        "type": "integer"
+      },
+      "today_running": {
+        "type": "boolean"
+      },
+      "average_kcal": {
+        "type": "number"
+      },
+      "goal_kcal": {
+        "type": "number"
+      },
+      "weight": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "weight_kg": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "date",
+              "weight_kg"
+            ]
+          },
+          "last": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "weight_kg": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "date",
+              "weight_kg"
+            ]
+          },
+          "change_kg": {
+            "type": "number"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "My week",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "name": "current_plan",
+  "title": "My weight-loss plan",
+  "description": "Read the current weight-loss plan of the connected Weighlos account: its name, the phase and week, the daily calorie goal and weekly pace, this week's goals with progress, the goal weight with the expected date, and the progress so far. Also says when the plan is paused or finished.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "paused",
+          "completed",
+          "none",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "plan": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string"
+          },
+          "paused_since": {
+            "type": "string"
+          },
+          "completed_at": {
+            "type": "string"
+          },
+          "target_date": {
+            "type": "string"
+          },
+          "goal_weight_kg": {
+            "type": "number"
+          },
+          "start_weight_kg": {
+            "type": "number"
+          },
+          "current_weight_kg": {
+            "type": "number"
+          },
+          "lost_kg": {
+            "type": "number"
+          },
+          "total_kg": {
+            "type": "number"
+          }
+        }
+      },
+      "phase": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "week": {
+            "type": "integer"
+          },
+          "weeks": {
+            "type": "integer"
+          },
+          "daily_kcal": {
+            "type": "integer"
+          },
+          "pace_kg_per_week": {
+            "type": "number"
+          }
+        }
+      },
+      "weekly_goals": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "target": {
+              "type": "number"
+            },
+            "done": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            },
+            "today_running": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "target",
+            "done",
+            "text"
+          ]
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "My weight-loss plan",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

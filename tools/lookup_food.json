@@ -1,0 +1,205 @@
+{
+  "name": "lookup_food",
+  "title": "Look up nutrition facts",
+  "description": "Look up calories, protein, carbohydrates and fat of one food or packaged product in the Weighlos food catalogue. Returns the best match with values per 100 g (per 100 ml for drinks), per serving when the catalogue knows one, and for a given amount, plus up to two other matching names.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "food": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "One food or product, optionally with an amount, e.g. 'croissant', '150 g chicken breast', 'cola 330 ml'."
+      },
+      "amount": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 10000,
+        "description": "Optional amount in grams (millilitres for drinks) to calculate the values for."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+      }
+    },
+    "required": [
+      "food"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "found",
+          "not_found",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "food": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "ml"
+            ]
+          },
+          "per_100": {
+            "type": "object",
+            "properties": {
+              "kcal": {
+                "type": "number"
+              },
+              "protein_g": {
+                "type": "number"
+              },
+              "carbs_g": {
+                "type": "number"
+              },
+              "fat_g": {
+                "type": "number"
+              }
+            }
+          },
+          "serving": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "kcal": {
+                "type": "number"
+              },
+              "protein_g": {
+                "type": "number"
+              },
+              "carbs_g": {
+                "type": "number"
+              },
+              "fat_g": {
+                "type": "number"
+              }
+            }
+          },
+          "requested": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number"
+              },
+              "kcal": {
+                "type": "number"
+              },
+              "protein_g": {
+                "type": "number"
+              },
+              "carbs_g": {
+                "type": "number"
+              },
+              "fat_g": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "per_100"
+        ]
+      },
+      "other_matches": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 2
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "continue_link": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Look up nutrition facts",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "noauth"
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "noauth"
+      }
+    ]
+  }
+}

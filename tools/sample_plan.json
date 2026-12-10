@@ -1,0 +1,294 @@
+{
+  "name": "sample_plan",
+  "title": "Preview a weight-loss plan",
+  "description": "Preview what a Weighlos weight-loss plan would look like - up to three phases with duration, daily calorie goal, expected weight at the end and weekly habit goals, plus the expected date to reach the goal weight. Uses the formula and health limits of the Weighlos app: daily goals never go below 800 kcal or below the basal metabolic rate, and the weekly pace is capped at a safe maximum. Gives no plan for people under 18 or during pregnancy or breastfeeding. A preview only; Weighlos keeps nothing but an optional plan_name (up to 60 characters), shown in the app, and plan_description (up to 200) for 30 days, in the chat's language; no weekdays, weight or health promises, or personal details like first names.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "age_years": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 120,
+        "description": "Age in whole years."
+      },
+      "height_cm": {
+        "type": "number",
+        "minimum": 100,
+        "maximum": 250,
+        "description": "Height in centimetres."
+      },
+      "weight_kg": {
+        "type": "number",
+        "minimum": 30,
+        "maximum": 350,
+        "description": "Current weight in kilograms."
+      },
+      "sex": {
+        "type": "string",
+        "enum": [
+          "female",
+          "male",
+          "diverse"
+        ],
+        "description": "female, male or diverse; leave out if unknown."
+      },
+      "sport_minutes_per_week": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10080,
+        "description": "Minutes of sport or exercise per week; leave out if unknown (counted as under 1 hour)."
+      },
+      "pace_kg_per_week": {
+        "type": "number",
+        "minimum": 0.1,
+        "description": "Desired weekly weight loss in kilograms. Leave it out for the default pace; a faster wish is capped at a safe maximum pace."
+      },
+      "target_weight_kg": {
+        "type": "number",
+        "minimum": 30,
+        "maximum": 350,
+        "description": "Optional goal weight in kilograms; without it the plan shows the first 12 weeks."
+      },
+      "pregnant_or_breastfeeding": {
+        "type": "boolean",
+        "description": "true if the person is pregnant or breastfeeding."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+      },
+      "plan_name": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "plan_description": {
+        "type": "string",
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "age_years",
+      "height_cm",
+      "weight_kg"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "under_18",
+          "pregnancy_or_breastfeeding",
+          "underweight",
+          "loss_only",
+          "goal_below_healthy_bmi",
+          "pace_too_low",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "start_weight_kg": {
+        "type": "number"
+      },
+      "target_weight_kg": {
+        "type": "number"
+      },
+      "pace_kg_per_week": {
+        "type": "number"
+      },
+      "daily_need_kcal": {
+        "type": "number"
+      },
+      "bmi": {
+        "type": "number"
+      },
+      "phases": {
+        "type": "array",
+        "maxItems": 3,
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "enum": [
+                "start",
+                "main",
+                "keep_going"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "weeks": {
+              "type": "integer"
+            },
+            "start_week": {
+              "type": "integer"
+            },
+            "daily_target_kcal": {
+              "type": "number"
+            },
+            "pace_kg_per_week": {
+              "type": "number"
+            },
+            "end_weight_kg": {
+              "type": "number"
+            },
+            "weekly_goals": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "meal_tracking",
+                      "calorie_target",
+                      "workout",
+                      "water_intake",
+                      "protein_target",
+                      "weight_logging"
+                    ]
+                  },
+                  "per_week": {
+                    "type": "integer"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "total_weeks": {
+        "type": "integer"
+      },
+      "shown_weeks": {
+        "type": "integer"
+      },
+      "goal_date": {
+        "type": "string"
+      },
+      "goal_date_text": {
+        "type": "string"
+      },
+      "lowest_healthy_target_kg": {
+        "type": "number"
+      },
+      "assumed": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "sex",
+            "activity",
+            "goal"
+          ]
+        }
+      },
+      "pace_capped": {
+        "type": "boolean"
+      },
+      "floor_applied": {
+        "type": "boolean"
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "continue_link": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "plan_link": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Preview a weight-loss plan",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "noauth"
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "noauth"
+      }
+    ]
+  }
+}

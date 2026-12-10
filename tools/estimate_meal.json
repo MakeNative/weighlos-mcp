@@ -1,0 +1,211 @@
+{
+  "name": "estimate_meal",
+  "title": "Estimate a meal",
+  "description": "Estimate calories, protein, carbohydrates and fat of a meal described in words, e.g. '2 slices of wholegrain bread with cheese', with the AI estimate of the Weighlos app's food diary. Returns totals and the estimated parts. Text of up to 300 characters; the result is an estimate.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "meal": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "The meal in words, with amounts if known, e.g. '2 slices of wholegrain bread with cheese'. At most 300 characters."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+      }
+    },
+    "required": [
+      "meal"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "estimated",
+          "no_food",
+          "catalogue_fallback",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "fallback_reason": {
+        "type": "string",
+        "enum": [
+          "budget_used_up",
+          "ai_unavailable"
+        ]
+      },
+      "meal_name": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "string",
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ]
+      },
+      "total": {
+        "type": "object",
+        "properties": {
+          "kcal": {
+            "type": "number"
+          },
+          "protein_g": {
+            "type": "number"
+          },
+          "carbs_g": {
+            "type": "number"
+          },
+          "fat_g": {
+            "type": "number"
+          }
+        }
+      },
+      "items": {
+        "type": "array",
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "amount_text": {
+              "type": "string"
+            },
+            "grams": {
+              "type": "number"
+            },
+            "kcal": {
+              "type": "number"
+            },
+            "protein_g": {
+              "type": "number"
+            },
+            "carbs_g": {
+              "type": "number"
+            },
+            "fat_g": {
+              "type": "number"
+            },
+            "found": {
+              "type": "boolean"
+            },
+            "assumed_serving": {
+              "type": "boolean"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "g",
+                "ml"
+              ]
+            },
+            "per_100": {
+              "type": "object",
+              "properties": {
+                "kcal": {
+                  "type": "number"
+                },
+                "protein_g": {
+                  "type": "number"
+                },
+                "carbs_g": {
+                  "type": "number"
+                },
+                "fat_g": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      "more_items": {
+        "type": "integer"
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "continue_link": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Estimate a meal",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "noauth"
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "noauth"
+      }
+    ]
+  }
+}

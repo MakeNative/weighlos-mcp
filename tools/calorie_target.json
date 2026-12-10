@@ -1,0 +1,223 @@
+{
+  "name": "calorie_target",
+  "title": "Calculate a calorie goal",
+  "description": "Calculate basal metabolic rate, daily energy need, BMI and a daily calorie goal from age, sex, height, weight, weekly sport time and the desired weekly pace, with the formula and health limits of the Weighlos app. Goals never go below 800 kcal or below the basal metabolic rate, and the weekly pace is capped at a safe maximum for losing and a lower one for gaining. Gives no numbers for people under 18 or during pregnancy or breastfeeding. Metric units only.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "age_years": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 120,
+        "description": "Age in whole years."
+      },
+      "height_cm": {
+        "type": "number",
+        "minimum": 100,
+        "maximum": 250,
+        "description": "Height in centimetres."
+      },
+      "weight_kg": {
+        "type": "number",
+        "minimum": 30,
+        "maximum": 350,
+        "description": "Current weight in kilograms."
+      },
+      "sex": {
+        "type": "string",
+        "enum": [
+          "female",
+          "male",
+          "diverse"
+        ],
+        "description": "female, male or diverse; leave out if unknown."
+      },
+      "sport_minutes_per_week": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10080,
+        "description": "Minutes of sport or exercise per week; leave out if unknown (counted as under 1 hour)."
+      },
+      "goal": {
+        "type": "string",
+        "enum": [
+          "lose",
+          "maintain",
+          "gain"
+        ],
+        "description": "lose, maintain or gain; default lose."
+      },
+      "pace_kg_per_week": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Desired weekly change of body weight in kilograms. Leave it out for the default pace; a faster wish is capped at a safe maximum pace, which is lower for gaining."
+      },
+      "pregnant_or_breastfeeding": {
+        "type": "boolean",
+        "description": "true if the person is pregnant or breastfeeding."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+      }
+    },
+    "required": [
+      "age_years",
+      "height_cm",
+      "weight_kg"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "under_18",
+          "pregnancy_or_breastfeeding",
+          "underweight",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "bmr_kcal": {
+        "type": "number"
+      },
+      "daily_need_kcal": {
+        "type": "number"
+      },
+      "daily_target_kcal": {
+        "type": "number"
+      },
+      "goal": {
+        "type": "string",
+        "enum": [
+          "lose",
+          "maintain",
+          "gain"
+        ]
+      },
+      "pace_kg_per_week": {
+        "type": "number"
+      },
+      "bmi": {
+        "type": "number"
+      },
+      "sex_used": {
+        "type": "string",
+        "enum": [
+          "female",
+          "male",
+          "diverse",
+          "not_given"
+        ]
+      },
+      "activity_level": {
+        "type": "string",
+        "enum": [
+          "sedentary",
+          "light",
+          "moderate",
+          "active",
+          "very_active"
+        ]
+      },
+      "sport_minutes_per_week": {
+        "type": "number"
+      },
+      "assumed": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "sex",
+            "activity",
+            "goal"
+          ]
+        }
+      },
+      "pace_capped": {
+        "type": "boolean"
+      },
+      "floor_applied": {
+        "type": "boolean"
+      },
+      "realistic_pace_kg_per_week": {
+        "type": "number"
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "continue_link": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Calculate a calorie goal",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "noauth"
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "noauth"
+      }
+    ]
+  }
+}

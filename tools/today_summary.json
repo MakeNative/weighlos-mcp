@@ -1,0 +1,188 @@
+{
+  "name": "today_summary",
+  "title": "My day",
+  "description": "Read one day of the connected Weighlos account: calories eaten, the day's calorie goal, activity calories and what is left, protein, carbohydrates and fat, water and its goal, activities with minutes and calories, steps, and the day's diary entries with meal and calories. For today or one of the 6 days before.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Day as YYYY-MM-DD in the account's time zone: today or one of the 6 days before. Default today."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "empty",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "date": {
+        "type": "string"
+      },
+      "eaten_kcal": {
+        "type": "number"
+      },
+      "goal_kcal": {
+        "type": "number"
+      },
+      "activity_kcal": {
+        "type": "number"
+      },
+      "left_kcal": {
+        "type": "number"
+      },
+      "protein_g": {
+        "type": "number"
+      },
+      "carbs_g": {
+        "type": "number"
+      },
+      "fat_g": {
+        "type": "number"
+      },
+      "water_l": {
+        "type": "number"
+      },
+      "water_goal_l": {
+        "type": "number"
+      },
+      "steps": {
+        "type": "integer"
+      },
+      "activities": {
+        "type": "array",
+        "maxItems": 30,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "minutes": {
+              "type": "integer"
+            },
+            "kcal": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "name",
+            "minutes",
+            "kcal"
+          ]
+        }
+      },
+      "entries": {
+        "type": "array",
+        "maxItems": 30,
+        "items": {
+          "type": "object",
+          "properties": {
+            "meal": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner",
+                "snack"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "kcal": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "meal",
+            "name",
+            "kcal"
+          ]
+        }
+      },
+      "more_entries": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "My day",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

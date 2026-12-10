@@ -1,0 +1,158 @@
+{
+  "name": "log_weight",
+  "title": "Log weight",
+  "description": "Add a weigh-in to the connected Weighlos account for today or one of the 6 days before, in kg, lb or st; without a unit the unit set in the Weighlos app applies. Adds only to a day without a weigh-in and never replaces one. A weight far from the last weigh-in is saved only with confirmed set to true. Returns the change since the last weigh-in and the distance to the goal weight.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "weight": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "The weight as a number."
+      },
+      "unit": {
+        "type": "string",
+        "enum": [
+          "kg",
+          "lb",
+          "st"
+        ],
+        "description": "kg, lb or st; default: the unit set in the Weighlos app."
+      },
+      "date": {
+        "type": "string",
+        "description": "Day as YYYY-MM-DD in the account's time zone: today or one of the 6 days before. Default today."
+      },
+      "confirmed": {
+        "type": "boolean",
+        "description": "true when the person confirmed a weight far from the last weigh-in."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+      }
+    },
+    "required": [
+      "weight"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "exists",
+          "needs_confirmation",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "date": {
+        "type": "string"
+      },
+      "weight_kg": {
+        "type": "number"
+      },
+      "already_saved": {
+        "type": "boolean"
+      },
+      "previous": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "weight_kg": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "weight_kg"
+        ]
+      },
+      "change_kg": {
+        "type": "number"
+      },
+      "goal_weight_kg": {
+        "type": "number"
+      },
+      "to_goal_kg": {
+        "type": "number"
+      },
+      "existing_weight_kg": {
+        "type": "number"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Log weight",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

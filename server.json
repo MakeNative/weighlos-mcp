@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.MakeNative/weighlos-mcp",
+  "title": "Weighlos",
+  "description": "Nutrition facts, meal estimates, calorie goals and plans from Weighlos; with an account, your diary.",
+  "version": "1.0.0",
+  "websiteUrl": "https://www.weighlos.app/ki-assistenten",
+  "icons": [
+    {
+      "src": "https://www.weighlos.app/images/brand/weighlos-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["1024x1024"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.weighlos.com/mcp"
+    }
+  ]
+}
