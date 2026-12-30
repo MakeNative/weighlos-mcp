@@ -1,0 +1,266 @@
+{
+  "name": "save_plan",
+  "title": "Save a plan",
+  "description": "Add a meal plan, a workout plan or a weight-loss plan that Weighlos made in a chat to the connected Weighlos account, as the running plan of its kind from today, adjusted to the account. Works only for plans Weighlos made, up to 30 days old; a plan written in the chat cannot be saved. A running plan of the same kind is kept: the answer then asks, and it is replaced only with replace_running_plan set to true. Never changes the daily calorie goal. Returns what was saved and what was adjusted.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "plan": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "description": "The link of the plan from the answer that made it (the url of its plan_link), or the plan's code alone."
+      },
+      "replace_running_plan": {
+        "type": "boolean",
+        "description": "true only after the person agreed to replace the running plan of the same kind."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
+      }
+    },
+    "required": [
+      "plan"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "already_saved",
+          "needs_confirmation",
+          "not_possible",
+          "busy",
+          "gone",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "meal",
+          "workout",
+          "weight_loss"
+        ]
+      },
+      "plan_name": {
+        "type": "string"
+      },
+      "start_date": {
+        "type": "string"
+      },
+      "replaced_running_plan": {
+        "type": "boolean"
+      },
+      "adjustments": {
+        "type": "array",
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "kcal_changed",
+                "dishes_exchanged",
+                "meals_empty",
+                "meals_added",
+                "exercises_exchanged",
+                "exercises_dropped",
+                "sessions_shortened",
+                "sessions_dropped",
+                "goal_weight_of_account",
+                "goal_weight_saved",
+                "pace_changed",
+                "dishes_outside_plan_diet"
+              ]
+            },
+            "count": {
+              "type": "integer"
+            },
+            "from": {
+              "type": "number"
+            },
+            "to": {
+              "type": "number"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      },
+      "daily_goal": {
+        "type": "object",
+        "properties": {
+          "current_kcal": {
+            "type": "number"
+          },
+          "first_phase_kcal": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "first_phase_kcal"
+        ]
+      },
+      "main_goal_changed": {
+        "type": "boolean"
+      },
+      "running_plan": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "start_date": {
+            "type": "string"
+          }
+        }
+      },
+      "fixed_activities": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "start_time": {
+              "type": "string"
+            },
+            "duration_minutes": {
+              "type": "integer"
+            },
+            "from_calendar": {
+              "type": "boolean"
+            },
+            "weekdays": {
+              "type": "array",
+              "maxItems": 7,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "sunday",
+                  "monday",
+                  "tuesday",
+                  "wednesday",
+                  "thursday",
+                  "friday",
+                  "saturday"
+                ]
+              }
+            }
+          },
+          "required": [
+            "weekdays",
+            "duration_minutes"
+          ]
+        }
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "diet_not_plannable",
+          "no_fitting_dishes",
+          "no_fitting_exercises",
+          "goal_reached",
+          "not_losing",
+          "goal_weight_missing",
+          "goal_too_low",
+          "pace_too_low",
+          "body_data_missing",
+          "health_limit"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Save a plan",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

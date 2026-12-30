@@ -1,0 +1,341 @@
+{
+  "name": "save_own_item",
+  "title": "Save my own exercise or dish",
+  "description": "Create an own exercise or an own dish in the connected Weighlos account, or change or delete an own exercise. Creating saves at once; a dish without kcal_per_portion is estimated by the Weighlos AI. For change and delete: The first call saves nothing and returns a question with a confirmation; show the person the question and repeat the call with the confirmation only after they agreed. Own dishes can only be created here, not changed or deleted. One call is one thing.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "create",
+          "change",
+          "delete"
+        ]
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "exercise",
+          "dish"
+        ]
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "description": "Name of the new thing, at most 80 characters with a letter or digit; for change and delete the exercise as it is called now, a part is enough."
+      },
+      "new_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "Only to change."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "continuous",
+          "sets_reps",
+          "rounds",
+          "hold"
+        ],
+        "description": "How the exercise counts: minutes in one go, sets and reps, rounds, or held. Without it name and values decide."
+      },
+      "sets": {
+        "type": "integer"
+      },
+      "reps": {
+        "type": "integer"
+      },
+      "seconds": {
+        "type": "integer",
+        "description": "Per set; minutes in one go as seconds too."
+      },
+      "instructions": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      },
+      "ingredients": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": "Required for a dish: each with its amount for all portions together, e.g. \"400 g minced beef\"."
+      },
+      "portions": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "Required for a dish."
+      },
+      "kcal_per_portion": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 6000,
+        "description": "Only when the person named it; without it Weighlos estimates."
+      },
+      "protein_g": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000,
+        "description": "Per portion, only with kcal_per_portion; carbs_g and fat_g too."
+      },
+      "carbs_g": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000
+      },
+      "fat_g": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000
+      },
+      "confirmation": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "From the last answer, only after the person agreed to its question."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
+      }
+    },
+    "required": [
+      "action",
+      "kind",
+      "name"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "exists",
+          "duplicate",
+          "needs_confirmation",
+          "needs_choice",
+          "not_possible",
+          "none",
+          "quota_empty",
+          "no_food",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "confirmation": {
+        "type": "string"
+      },
+      "item": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "continuous",
+              "sets_reps",
+              "rounds",
+              "hold"
+            ]
+          },
+          "sets": {
+            "type": "integer"
+          },
+          "reps": {
+            "type": "integer"
+          },
+          "seconds": {
+            "type": "integer"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "portions": {
+            "type": "integer"
+          },
+          "kcal": {
+            "type": "integer"
+          },
+          "protein_g": {
+            "type": "number"
+          },
+          "carbs_g": {
+            "type": "number"
+          },
+          "fat_g": {
+            "type": "number"
+          },
+          "favourite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "before": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "continuous",
+              "sets_reps",
+              "rounds",
+              "hold"
+            ]
+          },
+          "sets": {
+            "type": "integer"
+          },
+          "reps": {
+            "type": "integer"
+          },
+          "seconds": {
+            "type": "integer"
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "in_plans": {
+        "type": "integer"
+      },
+      "results": {
+        "type": "integer"
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "same_name",
+          "unchanged",
+          "dish_in_app",
+          "out_of_range",
+          "wrong_unit"
+        ]
+      },
+      "options": {
+        "type": "array",
+        "maxItems": 5,
+        "items": {
+          "type": "string"
+        }
+      },
+      "quota": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "WEEK",
+              "DAY"
+            ]
+          },
+          "resets_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "period",
+          "resets_at"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Save my own exercise or dish",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

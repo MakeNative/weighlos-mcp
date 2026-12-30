@@ -3,7 +3,8 @@
 Tools: [`log_food`](../tools/log_food.json), [`log_weight`](../tools/log_weight.json),
 [`today_summary`](../tools/today_summary.json), [`week_progress`](../tools/week_progress.json),
 [`current_plan`](../tools/current_plan.json). These tools need a connected Weighlos account; see the
-[README](../README.md#authentication).
+[README](../README.md#authentication). Water, diary changes, workouts, fixed activities, settings, own exercises and
+dishes and changes to your plans are in [Changing your account in the chat](account-changes.md).
 
 The answers below show the format of the server's text, with placeholders in angle brackets instead of real account
 data.

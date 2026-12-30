@@ -143,7 +143,7 @@
       },
       "language": {
         "type": "string",
-        "description": "Answer language: 'de' or 'en'."
+        "description": "Answer language as ISO 639-1 code."
       },
       "plan_name": {
         "type": "string",
@@ -179,7 +179,18 @@
         "type": "string",
         "enum": [
           "de",
-          "en"
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
         ]
       },
       "name": {
@@ -361,6 +372,9 @@
           "code",
           "message"
         ]
+      },
+      "save_hint": {
+        "type": "string"
       }
     },
     "required": [

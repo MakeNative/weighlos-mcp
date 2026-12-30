@@ -58,7 +58,7 @@
       },
       "language": {
         "type": "string",
-        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
       }
     },
     "required": [
@@ -84,7 +84,18 @@
         "type": "string",
         "enum": [
           "de",
-          "en"
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
         ]
       },
       "bmr_kcal": {

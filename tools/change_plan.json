@@ -1,0 +1,394 @@
+{
+  "name": "change_plan",
+  "title": "Change my plan",
+  "description": "Change the running meal or workout plan of the connected Weighlos account. The first call saves nothing and returns a question with a confirmation; show the person the question and repeat the call with the confirmation only after they agreed. Uses only dishes and exercises Weighlos knows.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "meal",
+          "workout"
+        ]
+      },
+      "changes": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "swap",
+                "add",
+                "remove",
+                "set_values",
+                "easier",
+                "harder"
+              ]
+            },
+            "date": {
+              "type": "string",
+              "description": "YYYY-MM-DD, \"week\" (today to the end of this plan week) or \"all_weeks\". Required except for easier and harder."
+            },
+            "item": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "What to change: its name, or the number of an exercise on that day."
+            },
+            "new_item": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "What comes in, by name. A swap without it returns suggestions."
+            },
+            "meal": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner",
+                "snack"
+              ],
+              "description": "Required to add a dish."
+            },
+            "position": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Place of an added exercise."
+            },
+            "sets": {
+              "type": "integer"
+            },
+            "reps": {
+              "type": "integer"
+            },
+            "seconds": {
+              "type": "integer"
+            },
+            "weight_kg": {
+              "type": "number",
+              "description": "0 removes the weight."
+            },
+            "rest_seconds": {
+              "type": "integer"
+            },
+            "amount": {
+              "type": "string",
+              "enum": [
+                "slight",
+                "moderate",
+                "significant"
+              ],
+              "description": "For easier and harder: 10, 20 or 30 %."
+            }
+          },
+          "required": [
+            "action"
+          ]
+        }
+      },
+      "confirmation": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "From the last answer, only after the person agreed to its question."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
+      }
+    },
+    "required": [
+      "kind",
+      "changes"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "needs_confirmation",
+          "saved",
+          "needs_choice",
+          "not_possible",
+          "none",
+          "busy",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "meal",
+          "workout"
+        ]
+      },
+      "confirmation": {
+        "type": "string"
+      },
+      "changes": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "type": "string",
+              "enum": [
+                "possible",
+                "saved",
+                "failed",
+                "choose",
+                "unknown",
+                "not_possible"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "not_in_plan",
+                "day_not_in_plan",
+                "past_day",
+                "ticked_off",
+                "out_of_range",
+                "wrong_unit",
+                "interval_block",
+                "health",
+                "at_limit",
+                "already_named",
+                "unchanged",
+                "no_replacement"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "days": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "string"
+              }
+            },
+            "before": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "meal": {
+                    "type": "string",
+                    "enum": [
+                      "breakfast",
+                      "lunch",
+                      "dinner",
+                      "snack"
+                    ]
+                  },
+                  "kcal": {
+                    "type": "integer"
+                  },
+                  "sets": {
+                    "type": "integer"
+                  },
+                  "reps": {
+                    "type": "integer"
+                  },
+                  "seconds": {
+                    "type": "integer"
+                  },
+                  "weight_kg": {
+                    "type": "number"
+                  },
+                  "rest_seconds": {
+                    "type": "integer"
+                  },
+                  "days": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "after": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "meal": {
+                    "type": "string",
+                    "enum": [
+                      "breakfast",
+                      "lunch",
+                      "dinner",
+                      "snack"
+                    ]
+                  },
+                  "kcal": {
+                    "type": "integer"
+                  },
+                  "sets": {
+                    "type": "integer"
+                  },
+                  "reps": {
+                    "type": "integer"
+                  },
+                  "seconds": {
+                    "type": "integer"
+                  },
+                  "weight_kg": {
+                    "type": "number"
+                  },
+                  "rest_seconds": {
+                    "type": "integer"
+                  },
+                  "days": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "options": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "kcal": {
+                    "type": "integer"
+                  },
+                  "meal": {
+                    "type": "string",
+                    "enum": [
+                      "breakfast",
+                      "lunch",
+                      "dinner",
+                      "snack"
+                    ]
+                  },
+                  "number": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          },
+          "required": [
+            "result"
+          ]
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Change my plan",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}
