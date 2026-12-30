@@ -57,10 +57,12 @@ es nicht.
 | [`save_own_item`](tools/save_own_item.json) | Legt eine eigene Übung oder ein eigenes Gericht an; eine eigene Übung ändern oder löschen fragt erst, eigene Gerichte lassen sich hier nur anlegen | **ja** |
 
 Unter einem Plan von `meal_plan`, `workout_plan` oder `sample_plan` öffnet der Link „In Weighlos übernehmen“ den Plan in
-der App. Antworten mit Ergebnis von `lookup_food`, `estimate_meal` und `calorie_target` enden mit dem Link „In Weighlos
-weitermachen“ zu www.weighlos.app. Die Antworten der Werkzeuge mit Konto haben keinen Link.
+der App, oder auf unserer Website, wenn die App nicht installiert ist. Antworten von `lookup_food`, `estimate_meal` und
+`calorie_target` enden mit dem Link „In Weighlos weitermachen“ zu www.weighlos.app, auch wenn nichts gefunden wurde;
+ebenso eine Plan-Anfrage, die ohne Plan endet. Ablehnungen aus Sicherheitsgründen (unter 18, Schwangerschaft oder
+Stillzeit) und die Antworten der Werkzeuge mit Konto haben keinen Link.
 
-Hinweis zu eigener Werbung: Ergebnisse von lookup_food, estimate_meal und calorie_target enden mit einem Link „In Weighlos weitermachen“ zu www.weighlos.app, und Pläne von meal_plan, workout_plan und sample_plan enden mit einem Link „In Weighlos übernehmen“, der den Plan in der Weighlos-App öffnet. Diese Links werben für unsere eigene App, die auch ein kostenpflichtiges Abo anbietet. Die Ergebnisse enthalten keine Affiliate-Links und keine Werbung Dritter.
+Hinweis zu eigener Werbung: Ergebnisse von lookup_food, estimate_meal und calorie_target enden mit einem Link „In Weighlos weitermachen“ zu www.weighlos.app, und Pläne von meal_plan, workout_plan und sample_plan enden mit einem Link „In Weighlos übernehmen“, der den Plan in der Weighlos-App öffnet, oder auf unserer Website, wenn die App nicht installiert ist. Diese Links werben für unsere eigene App, die auch ein kostenpflichtiges Abo anbietet. Die Ergebnisse enthalten keine Affiliate-Links und keine Werbung Dritter.
 
 ### Namen der Pläne
 

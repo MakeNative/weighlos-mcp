@@ -55,11 +55,12 @@ This repository holds the documentation, the tool schemas and example conversati
 | [`read_own_items`](tools/read_own_items.json) | Reads the person's own exercises and saved own dishes | **yes** |
 | [`save_own_item`](tools/save_own_item.json) | Creates an own exercise or an own dish; changing or deleting an own exercise asks first, own dishes can only be created here | **yes** |
 
-Under a plan from `meal_plan`, `workout_plan` or `sample_plan`, an "Add to Weighlos" link opens the plan in the app.
-Answers with a result from `lookup_food`, `estimate_meal` and `calorie_target` end with a "Continue in Weighlos" link to
-www.weighlos.app. Answers of the account tools have no link.
+Under a plan from `meal_plan`, `workout_plan` or `sample_plan`, an "Add to Weighlos" link opens the plan in the app, or
+on our website when the app is not installed. Answers from `lookup_food`, `estimate_meal` and `calorie_target` end with a
+"Continue in Weighlos" link to www.weighlos.app, also when nothing was found; so does a plan request that ends without a
+plan. Refusals for safety reasons (under 18, pregnancy or breastfeeding) and answers of the account tools have no link.
 
-Notice about our own promotion: results of lookup_food, estimate_meal and calorie_target end with a "Continue in Weighlos" link to www.weighlos.app, and plans from meal_plan, workout_plan and sample_plan end with an "Add to Weighlos" link that opens the plan in the Weighlos app. These links promote our own app, which also offers a paid subscription. Results carry no affiliate links and no third-party ads.
+Notice about our own promotion: results of lookup_food, estimate_meal and calorie_target end with a "Continue in Weighlos" link to www.weighlos.app, and plans from meal_plan, workout_plan and sample_plan end with an "Add to Weighlos" link that opens the plan in the Weighlos app, or on our website when the app is not installed. These links promote our own app, which also offers a paid subscription. Results carry no affiliate links and no third-party ads.
 
 ### Plan names
 
