@@ -1,0 +1,344 @@
+{
+  "name": "change_diary",
+  "title": "Correct my diary",
+  "description": "Correct or delete one food entry or weigh-in of the connected Weighlos account, or set today's water total anew. The first call saves nothing and returns a question with a confirmation; show the person the question and repeat the call with the confirmation only after they agreed. The dish or product of an entry cannot be changed: delete the entry and log the right food.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "what": {
+        "type": "string",
+        "enum": [
+          "food",
+          "weight",
+          "water"
+        ],
+        "description": "food: one diary entry; weight: the weigh-in of the day; water: the total of today."
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "change",
+          "delete"
+        ],
+        "description": "Water can only be changed."
+      },
+      "date": {
+        "type": "string",
+        "description": "Day as YYYY-MM-DD in the account's time zone: today or one of the 6 days before. Default today."
+      },
+      "number": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Number of the food entry as the summary of its day shows it."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Name of the food entry as that summary shows it; required for food."
+      },
+      "new_kcal": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5000,
+        "description": "New calories of the food entry; its amount follows."
+      },
+      "new_amount": {
+        "type": "number",
+        "minimum": 0,
+        "description": "New amount of the food entry (not with new_kcal), new weight or new water total; needs unit."
+      },
+      "unit": {
+        "type": "string",
+        "enum": [
+          "portion",
+          "serving",
+          "package",
+          "g",
+          "ml",
+          "kg",
+          "lb",
+          "st",
+          "l",
+          "fl_oz"
+        ],
+        "description": "Food: portion, serving, package, g or ml; weight: kg, lb or st; water: l, ml or fl_oz."
+      },
+      "new_meal": {
+        "type": "string",
+        "enum": [
+          "breakfast",
+          "lunch",
+          "dinner",
+          "snack"
+        ],
+        "description": "Moves the food entry to this meal."
+      },
+      "new_date": {
+        "type": "string",
+        "description": "Moves the food entry to this day; same days as date."
+      },
+      "confirmation": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "From the last answer, only after the person agreed to its question."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
+      }
+    },
+    "required": [
+      "what",
+      "action"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "needs_confirmation",
+          "saved",
+          "exists",
+          "needs_choice",
+          "none",
+          "not_possible",
+          "busy",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "what": {
+        "type": "string",
+        "enum": [
+          "food",
+          "weight",
+          "water"
+        ]
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "change",
+          "delete"
+        ]
+      },
+      "date": {
+        "type": "string"
+      },
+      "confirmation": {
+        "type": "string"
+      },
+      "before": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "kcal": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "portion",
+              "serving",
+              "package",
+              "g",
+              "ml"
+            ]
+          },
+          "weight_kg": {
+            "type": "number"
+          },
+          "water_l": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
+      "after": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "kcal": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "portion",
+              "serving",
+              "package",
+              "g",
+              "ml"
+            ]
+          },
+          "weight_kg": {
+            "type": "number"
+          },
+          "water_l": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
+      "entries": {
+        "type": "array",
+        "maxItems": 30,
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "time": {
+              "type": "string"
+            },
+            "meal": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner",
+                "snack"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "kcal": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "number",
+            "meal",
+            "name",
+            "kcal"
+          ]
+        }
+      },
+      "more_entries": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Correct my diary",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

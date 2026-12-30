@@ -1,0 +1,498 @@
+{
+  "name": "change_workout_log",
+  "title": "Change logged workouts",
+  "description": "Correct or delete logged workouts and sport entries of the connected Weighlos account, today or up to 6 days back. The first call saves nothing and returns a question with a confirmation; show the person the question and repeat the call with the confirmation only after they agreed. A call with only action \"change\" and a date shows what was recorded that day, with sets and weights. Without exercises, number and sport it means the whole session.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "change",
+          "delete"
+        ]
+      },
+      "date": {
+        "type": "string",
+        "description": "Day as YYYY-MM-DD in the account's time zone: today or one of the 6 days before. Default today."
+      },
+      "exercises": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "properties": {
+            "exercise": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "Its name, or its number on that day as the running plan shows it."
+            },
+            "sets": {
+              "type": "integer"
+            },
+            "reps": {
+              "type": "integer"
+            },
+            "seconds": {
+              "type": "integer",
+              "description": "Per set."
+            },
+            "minutes": {
+              "type": "integer",
+              "description": "For endurance."
+            },
+            "weight_kg": {
+              "type": "number",
+              "description": "0 means without a weight."
+            },
+            "set_values": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "reps": {
+                    "type": "integer"
+                  },
+                  "seconds": {
+                    "type": "integer"
+                  },
+                  "weight_kg": {
+                    "type": "number"
+                  }
+                }
+              },
+              "description": "Only when the sets differ: every set in order, each with reps or seconds. Not beside the other values."
+            }
+          },
+          "required": [
+            "exercise"
+          ]
+        },
+        "description": "Exercises of the session to change, with only the new values, or to delete, without values."
+      },
+      "number": {
+        "type": "integer",
+        "description": "Number of a sport entry of that day."
+      },
+      "sport": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Name of a sport entry of that day."
+      },
+      "minutes": {
+        "type": "integer",
+        "description": "New length of the sport entry, 1 to 360."
+      },
+      "kcal": {
+        "type": "integer",
+        "description": "New kcal of the sport entry, 0 to 5000."
+      },
+      "confirmation": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "From the last answer, only after the person agreed to its question."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "needs_confirmation",
+          "saved",
+          "exists",
+          "needs_choice",
+          "not_possible",
+          "none",
+          "busy",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "meal",
+          "workout"
+        ]
+      },
+      "date": {
+        "type": "string"
+      },
+      "workout": {
+        "type": "string"
+      },
+      "problems": {
+        "type": "array",
+        "maxItems": 60,
+        "items": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "enum": [
+                "several_match",
+                "not_in_workout",
+                "which_sport",
+                "number_and_name_differ",
+                "no_such_entry",
+                "already_named",
+                "out_of_range",
+                "wrong_unit",
+                "interval_block",
+                "no_workout",
+                "not_recorded"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "field": {
+              "type": "string"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        }
+      },
+      "confirmation": {
+        "type": "string"
+      },
+      "exercises": {
+        "type": "array",
+        "maxItems": 60,
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "workout": {
+              "type": "string"
+            },
+            "sets": {
+              "type": "integer"
+            },
+            "reps": {
+              "type": "integer"
+            },
+            "seconds": {
+              "type": "integer"
+            },
+            "weight_kg": {
+              "type": "number"
+            },
+            "set_values": {
+              "type": "array",
+              "maxItems": 60,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "reps": {
+                    "type": "integer"
+                  },
+                  "seconds": {
+                    "type": "integer"
+                  },
+                  "weight_kg": {
+                    "type": "number"
+                  }
+                },
+                "required": []
+              }
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      "sport_entries": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "sport": {
+              "type": "string"
+            },
+            "minutes": {
+              "type": "integer"
+            },
+            "kcal": {
+              "type": "integer"
+            },
+            "belongs_to_workout": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "number",
+            "sport",
+            "minutes",
+            "kcal",
+            "belongs_to_workout"
+          ]
+        }
+      },
+      "changes": {
+        "type": "array",
+        "maxItems": 60,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "before": {
+              "type": "object",
+              "properties": {
+                "sets": {
+                  "type": "integer"
+                },
+                "reps": {
+                  "type": "integer"
+                },
+                "seconds": {
+                  "type": "integer"
+                },
+                "weight_kg": {
+                  "type": "number"
+                },
+                "set_values": {
+                  "type": "array",
+                  "maxItems": 60,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "reps": {
+                        "type": "integer"
+                      },
+                      "seconds": {
+                        "type": "integer"
+                      },
+                      "weight_kg": {
+                        "type": "number"
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "kcal": {
+                  "type": "integer"
+                }
+              }
+            },
+            "after": {
+              "type": "object",
+              "properties": {
+                "sets": {
+                  "type": "integer"
+                },
+                "reps": {
+                  "type": "integer"
+                },
+                "seconds": {
+                  "type": "integer"
+                },
+                "weight_kg": {
+                  "type": "number"
+                },
+                "set_values": {
+                  "type": "array",
+                  "maxItems": 60,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "reps": {
+                        "type": "integer"
+                      },
+                      "seconds": {
+                        "type": "integer"
+                      },
+                      "weight_kg": {
+                        "type": "number"
+                      }
+                    },
+                    "required": []
+                  }
+                },
+                "minutes": {
+                  "type": "integer"
+                },
+                "kcal": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "required": [
+            "name",
+            "before"
+          ]
+        }
+      },
+      "open_again": {
+        "type": "array",
+        "maxItems": 60,
+        "items": {
+          "type": "string"
+        }
+      },
+      "staying_entries": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "properties": {
+            "sport": {
+              "type": "string"
+            },
+            "minutes": {
+              "type": "integer"
+            },
+            "kcal": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sport",
+            "minutes",
+            "kcal"
+          ]
+        }
+      },
+      "deletes_note": {
+        "type": "boolean"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Change logged workouts",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

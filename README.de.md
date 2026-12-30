@@ -11,15 +11,17 @@ Der Weighlos-MCP-Server bringt einen Teil davon in ChatGPT, Claude und andere Pr
 (MCP) sprechen. Du fragst im normalen Chat, und der Assistent holt sich die Zahlen bei Weighlos: Nährwerte aus dem
 Weighlos-Katalog, eine KI-Schätzung deiner Mahlzeit, ein Kalorienziel innerhalb der Gesundheitsgrenzen der App, die
 Vorschau eines Plans bis zum Zielgewicht, Essens- und Sportpläne für 1 bis 7 Tage und, mit verbundenem Weighlos-Konto,
-dein Ernährungstagebuch, deine Gewichtseinträge und deinen aktuellen Plan.
+dein Ernährungstagebuch, deine Gewichtseinträge, deine laufenden Pläne und deine Angaben. Mit dem Konto kann der
+Assistent auch Einträge hinzufügen, ändern und löschen, und wo etwas Vorhandenes geändert wird, erst nach einer Frage
+(siehe [Mit verbundenem Konto](#mit-verbundenem-konto)).
 
 | | |
 | --- | --- |
 | Adresse | `https://api.weighlos.com/mcp` |
 | Transport | Streamable HTTP, ohne Sitzung, Antworten als JSON |
 | Protokollfassungen | `2025-11-25`, `2025-06-18`, `2025-03-26` |
-| Sprachen | Deutsch und Englisch: `language` auf `de` oder `en`; andere Sprachen bekommen Englisch |
-| Einheiten | Eingaben metrisch (kg, cm, g); `log_weight` nimmt auch lb und st |
+| Sprachen | 13 Sprachen: `language` auf `de`, `en`, `fr`, `es`, `it`, `nl`, `pl`, `pt`, `sv`, `da`, `fi`, `nb` oder `cs`; andere Sprachen bekommen Englisch |
+| Einheiten | Eingaben metrisch (kg, cm, g); `log_weight` nimmt auch lb und st, `log_water` l, ml und fl_oz, `change_diary` die Einheiten des Eintrags |
 
 Die Werte sind Schätzungen für gesunde Erwachsene. Weighlos ist kein Medizinprodukt. Die App stellt keine Diagnosen und behandelt keine Krankheiten.
 
@@ -38,13 +40,29 @@ es nicht.
 | [`workout_plan`](tools/workout_plan.json) | Sportplan für 1 bis 7 Tage mit Übungen aus dem Weighlos-Katalog, mit Sätzen, Wiederholungen oder Sekunden und Pausen; den Plan und seine Trainingstage benennt die Weighlos-KI | nein |
 | [`log_food`](tools/log_food.json) | Trägt Essen und Getränke aus einer Beschreibung ins Tagebuch ein, geschätzt von der Weighlos-KI | **ja** |
 | [`log_weight`](tools/log_weight.json) | Trägt ein Gewicht für einen Tag ein, der noch keins hat | **ja** |
-| [`today_summary`](tools/today_summary.json) | Liest einen Tag: gegessen und übrig, Nährwerte, Wasser, Bewegung und die Einträge | **ja** |
+| [`today_summary`](tools/today_summary.json) | Liest einen Tag: gegessen und übrig, Nährwerte, Wasser, Bewegung, das Gewicht des Tages und die Einträge mit Nummer und Uhrzeit | **ja** |
 | [`week_progress`](tools/week_progress.json) | Liest die letzten 7 Tage: eingetragene Tage, Tage im Kalorienziel, Schnitt und Gewichtseinträge | **ja** |
 | [`current_plan`](tools/current_plan.json) | Liest den aktuellen Plan: Phase und Woche, Tagesziel, Ziele dieser Woche und Zielgewicht mit voraussichtlichem Datum | **ja** |
+| [`save_plan`](tools/save_plan.json) | Trägt einen Essens-, Sport- oder Abnehmplan, den Weighlos in einem Chat gemacht hat, ins Konto ein; einen laufenden Plan derselben Art ersetzt es erst nach einem Ja | **ja** |
+| [`read_plan`](tools/read_plan.json) | Liest den laufenden Essens- oder Sportplan: eine Planwoche mit Gerichten und kcal oder Übungen mit Sätzen, Wiederholungen, Zeiten und Gewichten, feste Termine und was abgehakt ist | **ja** |
+| [`change_plan`](tools/change_plan.json) | Ändert den laufenden Essens- oder Sportplan: Gerichte und Übungen tauschen, dazunehmen und herausnehmen, Werte einer Übung setzen, den Sportplan leichter oder schwerer machen; fragt erst, speichert nach einem Ja | **ja** |
+| [`set_fixed_activity`](tools/set_fixed_activity.json) | Trägt einen wöchentlichen festen Termin wie einen Tanzkurs ein, ändert oder entfernt ihn; er steht dann im Sportplan. Eintragen speichert sofort, alles andere fragt erst | **ja** |
+| [`log_water`](tools/log_water.json) | Trägt Wasser von heute ein und nennt die neue Tagessumme | **ja** |
+| [`change_diary`](tools/change_diary.json) | Berichtigt oder löscht einen Essenseintrag oder ein Gewicht oder setzt die Wassermenge von heute neu; fragt erst | **ja** |
+| [`log_workout`](tools/log_workout.json) | Hakt die Einheit des laufenden Sportplans ab, mit Sätzen, Wiederholungen und Gewichten, wenn sie genannt sind, oder trägt einen anderen Sport ein | **ja** |
+| [`change_workout_log`](tools/change_workout_log.json) | Berichtigt oder löscht eingetragenes Training und Sport-Einträge und zeigt, was an einem Tag eingetragen ist; fragt erst | **ja** |
+| [`read_profile`](tools/read_profile.json) | Liest Tagesziel, Ernährungsform, Allergien, Abneigungen und verletzte Körperstellen | **ja** |
+| [`change_profile`](tools/change_profile.json) | Ändert diese Angaben; eine neue Allergie, Abneigung oder verletzte Stelle speichert sofort, alles andere fragt erst | **ja** |
+| [`read_own_items`](tools/read_own_items.json) | Liest die eigenen Übungen und die gespeicherten eigenen Gerichte | **ja** |
+| [`save_own_item`](tools/save_own_item.json) | Legt eine eigene Übung oder ein eigenes Gericht an; eine eigene Übung ändern oder löschen fragt erst, eigene Gerichte lassen sich hier nur anlegen | **ja** |
 
 Unter einem Plan von `meal_plan`, `workout_plan` oder `sample_plan` öffnet der Link „In Weighlos übernehmen“ den Plan in
-der App. Antworten mit Ergebnis von `lookup_food`, `estimate_meal` und `calorie_target` enden mit dem Link „In Weighlos
-weitermachen“ zu www.weighlos.app. Die Antworten der Werkzeuge mit Konto haben keinen Link.
+der App, oder auf unserer Website, wenn die App nicht installiert ist. Antworten von `lookup_food`, `estimate_meal` und
+`calorie_target` enden mit dem Link „In Weighlos weitermachen“ zu www.weighlos.app, auch wenn nichts gefunden wurde;
+ebenso eine Plan-Anfrage, die ohne Plan endet. Ablehnungen aus Sicherheitsgründen (unter 18, Schwangerschaft oder
+Stillzeit) und die Antworten der Werkzeuge mit Konto haben keinen Link.
+
+Hinweis zu eigener Werbung: Ergebnisse von lookup_food, estimate_meal und calorie_target enden mit einem Link „In Weighlos weitermachen“ zu www.weighlos.app, und Pläne von meal_plan, workout_plan und sample_plan enden mit einem Link „In Weighlos übernehmen“, der den Plan in der Weighlos-App öffnet, oder auf unserer Website, wenn die App nicht installiert ist. Diese Links werben für unsere eigene App, die auch ein kostenpflichtiges Abo anbietet. Die Ergebnisse enthalten keine Affiliate-Links und keine Werbung Dritter.
 
 ### Namen der Pläne
 
@@ -77,13 +95,19 @@ Typen der Angaben streng: Zahlen müssen JSON-Zahlen sein (`"35"` ist keine Zahl
 | `lookup_food`, `calorie_target` | true | false | true | false | `noauth` |
 | `estimate_meal` | true | false | false | false | `noauth` |
 | `sample_plan`, `meal_plan`, `workout_plan` | false | false | false | false | `noauth` |
-| `log_food` | false | false | false | false | `oauth2`, Scope `account` |
+| `log_food`, `log_water`, `log_workout` | false | false | false | false | `oauth2`, Scope `account` |
 | `log_weight` | false | false | true | false | `oauth2`, Scope `account` |
-| `today_summary`, `week_progress`, `current_plan` | true | false | true | false | `oauth2`, Scope `account` |
+| `today_summary`, `week_progress`, `current_plan`, `read_plan`, `read_profile`, `read_own_items` | true | false | true | false | `oauth2`, Scope `account` |
+| `save_plan`, `change_plan`, `set_fixed_activity`, `change_diary`, `change_workout_log`, `change_profile`, `save_own_item` | false | true | true | false | `oauth2`, Scope `account` |
 
 `meal_plan` und `workout_plan` lesen nicht nur, weil jeder Aufruf einen neuen anonymen Plan anlegt, `sample_plan`, weil
-es zu seinem Link einen Namen und eine Beschreibung aufheben kann. Keines davon ändert oder löscht etwas. `log_food` und
-`log_weight` fügen nur hinzu und ändern oder löschen nie einen Eintrag.
+es zu seinem Link einen Namen und eine Beschreibung aufheben kann. Keines davon ändert oder löscht etwas. `log_food`,
+`log_weight`, `log_water` und `log_workout` fügen nur hinzu und ändern oder löschen nie einen Eintrag. Die sieben
+Werkzeuge mit `destructiveHint` true können ersetzen, ändern oder löschen, was schon im Konto steht (einen laufenden
+Plan, einen Tagebucheintrag, ein Gewicht, eingetragenes Training, eine Angabe, eine eigene Übung); sie tun es nur nach
+einer Frage, die vorher und nachher zeigt, und die Antwort darauf trägt eine `confirmation`, die der Assistent mit
+denselben Angaben zurückschickt (siehe [Mit verbundenem Konto](#mit-verbundenem-konto)). `save_plan`,
+`set_fixed_activity`, `change_profile` und `save_own_item` speichern außerdem sofort, was nur etwas hinzufügt.
 
 ## Verbinden
 
@@ -120,8 +144,8 @@ Für die Werkzeuge mit Konto öffnet Claude Code die Anmeldung im Browser. Weil 
 Einen eigenen MCP-Server hinzufügen geht nur in ChatGPT im Browser, und die Menünamen können sich ändern. Mit welchen
 Tarifen und mit welchem Zugriff das geht, beschreibt OpenAI in der
 [Anleitung zum Entwicklermodus](https://help.openai.com/de-de/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta).
-Mit nur lesendem Zugriff fehlen womöglich die Werkzeuge, die etwas anlegen oder eintragen (`meal_plan`, `workout_plan`,
-`log_food`, `log_weight`).
+Mit nur lesendem Zugriff fehlen womöglich die Werkzeuge, die nicht nur lesen (`meal_plan`, `workout_plan`, `log_food`,
+`log_weight` und die übrigen Werkzeuge mit Konto, die etwas eintragen, ändern oder löschen).
 
 Hast du Weighlos schon ohne Anmeldung verbunden, entferne es einmal und füge es mit OAuth neu hinzu.
 
@@ -162,9 +186,15 @@ Claude, Claude Code und ChatGPT vor. Andere Programme können sich auch dynamisc
 **Anmeldung und Einwilligung.** Die Autorisierung öffnet eine Seite von Weighlos. Du meldest dich mit E-Mail und Passwort
 oder mit Google, Apple oder Facebook an und stimmst auf einer Einwilligungsseite zu. Die Seite nennt das Programm, was es
 lesen darf (Ernährungstagebuch mit Kalorien und Nährwerten, Gewicht und Gewichtsverlauf, Kalorienziel, Wasser und
-Bewegung, Plan) und was es eintragen darf (Essen und Getränke, Gewicht), dass das Gesundheitsdaten sind und dass die
-Daten an den Anbieter des Programms gehen, auch außerhalb der EU, wo nicht gewährleistet ist, dass sie so geschützt sind
-wie in der EU. Bei jeder neuen Verbindung fragt Weighlos erneut. Dein Passwort gibst du nur auf der Seite von Weighlos
+Bewegung mit den Sätzen, Wiederholungen und Gewichten deiner Einheiten, Abnehmplan, laufender Essens- und Sportplan mit
+seinen festen Terminen, Ernährungsform, Allergien, Abneigungen, verletzte Körperstellen, eigene Übungen und Gerichte)
+und was es eintragen, ändern und löschen darf (Essen, Getränke und Wasser im Tagebuch, Gewicht, Training und anderer
+Sport, Pläne aus dem Chat, der laufende Essens- und Sportplan und die festen Termine, Kalorienziel, Ernährungsform,
+Allergien, Abneigungen und verletzte Körperstellen, eigene Übungen und Gerichte), dass das Gesundheitsdaten sind und
+dass die Daten an den Anbieter des Programms gehen, auch außerhalb der EU, wo nicht gewährleistet ist, dass sie so
+geschützt sind wie in der EU. Die Seite verspricht nicht, dass vor jeder Änderung eine Frage kommt, weil manches sofort
+gespeichert wird (siehe [Mit verbundenem Konto](#mit-verbundenem-konto)). Bei jeder neuen Verbindung fragt Weighlos
+erneut. Dein Passwort gibst du nur auf der Seite von Weighlos
 ein, nie im Chat.
 
 **Schlüssel und Verbindungen.**
@@ -173,6 +203,8 @@ ein, nie im Chat.
   endet die Verbindung.
 - Eine Verbindung endet nach 90 Tagen ohne Nutzung, wenn das Programm seinen Schlüssel widerruft oder wenn dasselbe
   Programm dasselbe Konto neu verbindet.
+- Verbindungen mit einer früheren Fassung des Einwilligungstexts haben alle Werkzeuge, auch die neueren, ohne neu
+  zuzustimmen oder sich abzumelden. Der Server liest die gespeicherte Fassung des Texts bei einem Aufruf nicht.
 - Schlüssel liegen nur als Hash vor und werden gelöscht, wenn die Verbindung endet.
 - Ein Werkzeug mit Konto ohne gültigen Schlüssel antwortet mit einer Anmelde-Aufforderung (HTTP 401 mit
   `WWW-Authenticate`) oder mit einem Werkzeugfehler, auf den das Programm seinen eigenen Knopf zum Verbinden zeigt.
@@ -216,11 +248,34 @@ Der vollständige Text steht in der Datenschutzerklärung:
   in der EU.
 - Trägst du Essen ein, schätzt die Weighlos-KI es aus deinem Text. Der Text geht wie in der App an den KI-Dienst, den die
   App für Schätzungen nutzt, standardmäßig Anthropic: ohne deinen Namen, aber mit einer pseudonymen Kennung deines Kontos
-  (einem Hash der Nutzer-ID mit geheimem Schlüssel). Grundlage für eine Übermittlung in die USA sind die
+  (einem Hash der Nutzer-ID mit geheimem Schlüssel). Dasselbe gilt für Name und Zutaten eines eigenen Gerichts, das
+  `save_own_item` ohne Kalorien je Portion anlegt. Grundlage für eine Übermittlung in die USA sind die
   Standardvertragsklauseln der EU-Kommission. Fragt Weighlos vor dem Eintragen nach, liegt die vorläufige Schätzung mit
-  deinem Text höchstens 30 Minuten auf dem Server.
-- Was über die Verbindung eingetragen wird, speichert Weighlos in deinem Konto wie einen Eintrag aus der App. Es bleibt
-  auch nach dem Trennen in deinem Tagebuch; ändern oder löschen kannst du es in der App.
+  deinem Text höchstens 30 Minuten auf dem Server. Eigene Übungen, Wasser, Training und Angaben gehen an keinen
+  KI-Dienst von Weighlos.
+- Was der Assistent **liest**: die Einträge deines Tagebuchs für einen Tag mit Nummern und Uhrzeiten, deine
+  Gewichtseinträge, Kalorienziel, Wasser, Bewegung, deinen Abnehmplan und deinen laufenden Essens- und Sportplan mit
+  Gerichten, Übungen, festen Terminen und dem, was abgehakt ist, die Sätze, Wiederholungen, Zeiten und Gewichte von
+  eingetragenem Training, dein Tagesziel, deine Ernährungsform, Allergien, Abneigungen und verletzten Körperstellen und
+  deine eigenen Übungen und Gerichte. Von festen Terminen aus deinem Kalender sieht er nur Wochentag, Uhrzeit und Dauer,
+  nie den Titel. Schwangerschaft, Essstörungen, Krankheiten und was sich der Trainer über dich gemerkt hat, sieht er nie,
+  und `read_profile` zeigt kein Alter und keine Größe.
+- Was der Assistent **schreibt**: Essen und Getränke, ein Gewicht für einen Tag ohne Gewicht, Wasser von heute, Training
+  und anderen Sport, Pläne aus dem Chat, feste Termine, neue Allergien, Abneigungen und verletzte Körperstellen und
+  eigene Übungen und Gerichte. Das wird sofort gespeichert, wie ein Eintrag aus der App.
+- Was der Assistent **ändert und löscht**: Tagebucheinträge, Gewichte, die Wassermenge von heute, eingetragenes Training
+  und Sport-Einträge, den laufenden Essens- und Sportplan, feste Termine, einen laufenden Plan derselben Art, den
+  `save_plan` ersetzt, das Tagesziel, die Ernährungsform und ihre Schwerpunkte, entfernte Allergien, Abneigungen und
+  verletzte Körperstellen und eigene Übungen (eine gelöschte eigene Übung verschwindet aus allen Plänen und nimmt ihre
+  eingetragenen Ergebnisse mit; Sport-Einträge bleiben). Eigene Gerichte lassen sich nur in der App ändern und löschen.
+  Gelöschtes ist weg, wie in der App.
+- **Bestätigung.** Bei allem, was etwas Vorhandenes ändert, ersetzt oder löscht, und beim Tagesziel und der
+  Ernährungsform speichert der erste Aufruf nichts. Die Antwort enthält eine Frage, die vorher und nachher zeigt, und
+  eine `confirmation`; der Assistent muss dir die Frage zeigen und ruft erst nach deinem Ja noch einmal mit der
+  Bestätigung auf. Weighlos kann nicht prüfen, ob du Ja gesagt hast: Das weiß nur das Chat-Programm. Der zweite Aufruf
+  speichert nur, wenn die Frage noch zu Konto, Tag und Inhalt passt.
+- Was über die Verbindung eingetragen oder geändert wird, speichert Weighlos in deinem Konto wie einen Eintrag aus der
+  App. Es bleibt auch nach dem Trennen in deinem Tagebuch; ändern oder löschen kannst du es in der App.
 - Zu jeder Verbindung hebt Weighlos einen Nachweis deiner Einwilligung auf (Programm, Client-ID, Plattform,
   Rückleit-Adresse, Zeitpunkt der Zustimmung, Fassung und Sprache des Texts, Beginn, letzte Nutzung, Ende und Grund), bis
   das Konto gelöscht wird.
@@ -235,7 +290,11 @@ Der vollständige Text steht im Abschnitt
 [Pläne im Chat](https://www.weighlos.app/datenschutz#ki-assistenten-plaene) der Datenschutzerklärung.
 
 - `meal_plan`, `workout_plan` und `sample_plan` brauchen kein Konto und nutzen keine Daten aus dem Konto, auch nicht mit
-  verbundenem Konto.
+  verbundenem Konto. Mit einem Konto fügt die Antwort nur einen Satz hinzu, dass der Assistent den Plan ins Konto
+  eintragen kann (`save_hint`).
+- `save_plan` nimmt den Link oder den Code eines solchen Plans und trägt ihn wie die App in dein Konto ein; dafür
+  bleibt nichts Neues auf dem Server. Ein Plan, den der Assistent selbst im Chat geschrieben hat, lässt sich nicht
+  eintragen.
 - Einen Essens- oder Sportplan hebt Weighlos 30 Tage auf, damit der Link ihn zeigen kann: den Plan selbst mit seinem
   Namen und seiner kurzen Beschreibung, falls er welche hat, seine Art, das Programm, die Sprache, die Zahl der Tage, den
   Tag, an dem er entstand, und den letzten Tag des Links. Nicht aufgehoben werden dein Name, dein Konto, deine
@@ -274,10 +333,21 @@ Der vollständige Text steht im Abschnitt
 - `meal_plan` und `workout_plan`: 1 bis 7 Tage, die Antwort kommt innerhalb von 45 Sekunden, und pro Tag gibt es für
   alle zusammen eine begrenzte Zahl an KI-Plänen. Jeder Aufruf macht einen neuen Plan. Keto und Paleo plant Weighlos
   womöglich nur in der App.
-- Werkzeuge mit Konto: Eintragen und Lesen gehen für heute und die 6 Tage davor. `log_food` und `log_weight` fügen nur
-  hinzu und ändern oder löschen nie etwas. `log_weight` ersetzt nie ein Gewicht und speichert ein Gewicht weit weg vom
-  letzten nur nach Bestätigung. Dasselbe Essen innerhalb von 2 Minuten kommt nur auf Wunsch ein zweites Mal hinein.
-  `log_food` zählt zum KI-Kontingent des Kontos und stellt vor dem Eintragen womöglich bis zu drei Rückfragen.
+- Werkzeuge mit Konto: Essen, Gewicht, Training und anderer Sport gehen für heute und die 6 Tage davor, Wasser nur für
+  heute. `log_food`, `log_weight`, `log_water` und `log_workout` fügen nur hinzu und ändern oder löschen nie etwas.
+  `log_weight` ersetzt nie ein Gewicht und speichert ein Gewicht weit weg vom letzten nur nach Bestätigung. Dasselbe
+  Essen, dieselbe Menge Wasser oder derselbe Sport innerhalb von 2 Minuten kommt nur auf Wunsch ein zweites Mal hinein.
+  `log_food` zählt zum KI-Kontingent des Kontos und stellt vor dem Eintragen womöglich bis zu drei Rückfragen;
+  `save_own_item` zählt dazu, wenn es ein eigenes Gericht schätzt.
+- Ändern und Löschen: `change_plan`, `set_fixed_activity` (außer Eintragen), `change_diary`, `change_workout_log`,
+  `save_own_item` (Ändern und Löschen einer Übung) und `change_profile` (außer dem Hinzufügen einer Allergie, Abneigung
+  oder verletzten Stelle) fragen erst und speichern nur mit der `confirmation`. Ein Aufruf von `change_plan` nimmt bis zu
+  20 Änderungen, `change_diary` einen Eintrag.
+- Je Konto höchstens 10 feste Termine, 30 Allergien und 30 Abneigungen. `log_water` nimmt 50 ml bis 5 l je Aufruf.
+  `read_own_items` zeigt höchstens 20 je Art.
+- Beim Tagesziel in `change_profile` und bei den Änderungen von `change_plan` gelten die Gesundheitsgrenzen der App.
+  Passt etwas nicht zu den Angaben im Konto, sagt die Antwort das, ohne den Grund zu nennen (eine Verletzung, eine
+  Krankheit, eine Allergie).
 - Anfragen sind je IP-Adresse und, bei den Werkzeugen mit Konto, je Konto begrenzt. Darüber antwortet der Server mit
   „zu viele Anfragen“.
 
@@ -289,6 +359,7 @@ Die Beispielgespräche sind auf Englisch, eines davon auf Deutsch:
 - [Kalorienziel und Planvorschau](examples/calorie-goal-and-plan-preview.md) (`calorie_target`, `sample_plan`)
 - [Essens- und Sportpläne](examples/meal-and-workout-plans.md) (`meal_plan`, `workout_plan`)
 - [Dein Konto im Chat](examples/account.md) (`log_food`, `log_weight`, `today_summary`, `week_progress`, `current_plan`)
+- [Dein Konto im Chat ändern](examples/account-changes.md) (`save_plan`, `read_plan`, `change_plan`, `set_fixed_activity`, `log_water`, `change_diary`, `log_workout`, `change_workout_log`, `read_profile`, `change_profile`, `read_own_items`, `save_own_item`)
 
 ## Kontakt
 

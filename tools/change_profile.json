@@ -1,0 +1,390 @@
+{
+  "name": "change_profile",
+  "title": "Change my settings",
+  "description": "Change the settings of the connected Weighlos account: daily calorie goal, allergies, dislikes, way of eating with its focuses, injured body areas. An allergy is what the person cannot tolerate, a dislike what they do not like. Only what is named changes. Only adding an allergy, a dislike or an injured area saves at once. For everything else: The first call saves nothing and returns a question with a confirmation; show the person the question and repeat the call with the confirmation only after they agreed.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "calorie_goal_kcal": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      },
+      "way_of_eating": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "vegetarian",
+          "vegan",
+          "pescetarian",
+          "keto",
+          "paleo"
+        ]
+      },
+      "add_focuses": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "enum": [
+            "low_carb",
+            "high_protein",
+            "low_sugar",
+            "high_fiber",
+            "whole_food",
+            "mediterranean",
+            "quick_cooking",
+            "meal_prep"
+          ]
+        }
+      },
+      "remove_focuses": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "enum": [
+            "low_carb",
+            "high_protein",
+            "low_sugar",
+            "high_fiber",
+            "whole_food",
+            "mediterranean",
+            "quick_cooking",
+            "meal_prep"
+          ]
+        }
+      },
+      "add_allergies": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "description": "What the person cannot tolerate, at most 3 words each."
+      },
+      "add_dislikes": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "description": "What the person does not like, at most 3 words each."
+      },
+      "add_injured_areas": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "enum": [
+            "knee",
+            "lower_back",
+            "shoulder",
+            "wrist",
+            "ankle",
+            "hip",
+            "neck",
+            "elbow"
+          ]
+        }
+      },
+      "remove_injured_areas": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "enum": [
+            "knee",
+            "lower_back",
+            "shoulder",
+            "wrist",
+            "ankle",
+            "hip",
+            "neck",
+            "elbow"
+          ]
+        }
+      },
+      "remove_allergies": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        },
+        "description": "The entry as the settings show it."
+      },
+      "remove_dislikes": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "string"
+        },
+        "description": "The entry as the settings show it."
+      },
+      "confirmation": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "From the last answer, only after the person agreed to its question."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "needs_confirmation",
+          "saved",
+          "exists",
+          "needs_choice",
+          "not_possible",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "calorie_goal_kcal": {
+        "type": "integer"
+      },
+      "allergies": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "dislikes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "way_of_eating": {
+        "type": "string"
+      },
+      "focuses": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "injured_areas": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "more_in_app": {
+        "type": "boolean"
+      },
+      "confirmation": {
+        "type": "string"
+      },
+      "before": {
+        "type": "object",
+        "properties": {
+          "calorie_goal_kcal": {
+            "type": "integer"
+          },
+          "allergies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dislikes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "way_of_eating": {
+            "type": "string"
+          },
+          "focuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "injured_areas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "after": {
+        "type": "object",
+        "properties": {
+          "calorie_goal_kcal": {
+            "type": "integer"
+          },
+          "allergies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dislikes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "way_of_eating": {
+            "type": "string"
+          },
+          "focuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "injured_areas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "calorie_goal_kcal",
+                "allergies",
+                "dislikes",
+                "way_of_eating",
+                "focuses",
+                "injured_areas"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "not_listed",
+                "list_full",
+                "below_lowest",
+                "not_safe"
+              ]
+            },
+            "entry": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "What is there; once per field, at its first entry that was not found."
+            },
+            "lowest_kcal": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "field",
+            "reason"
+          ]
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Change my settings",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,386 @@
+{
+  "name": "set_fixed_activity",
+  "title": "My fixed activities",
+  "description": "Add, change or remove a weekly fixed activity of the connected Weighlos account, such as a dance class or team training. Not for single days and not for exercises. Adding saves at once. Changing, replacing and removing save nothing first and return a question with a confirmation; send it back only after the person agreed.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "add",
+          "change",
+          "remove"
+        ]
+      },
+      "activity": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "Its name. With weekdays and start_time it says which one to change or remove."
+      },
+      "weekdays": {
+        "type": "array",
+        "maxItems": 7,
+        "items": {
+          "type": "string",
+          "enum": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday"
+          ]
+        },
+        "description": "To change or remove: only these days of it."
+      },
+      "start_time": {
+        "type": "string",
+        "description": "HH:MM, 24 hours, local time."
+      },
+      "duration_minutes": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 600,
+        "description": "Only to add. Default 60."
+      },
+      "new_values": {
+        "type": "object",
+        "properties": {
+          "activity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "weekdays": {
+            "type": "array",
+            "maxItems": 7,
+            "items": {
+              "type": "string",
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ]
+            }
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 600
+          }
+        },
+        "description": "Only to change: what becomes different."
+      },
+      "confirmation": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "From the last answer, only after the person agreed to its question."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
+      }
+    },
+    "required": [
+      "action"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "already_saved",
+          "needs_confirmation",
+          "needs_choice",
+          "not_possible",
+          "none",
+          "busy",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "confirmation": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "from_calendar",
+          "calendar_time",
+          "at_limit"
+        ]
+      },
+      "before": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "start_time": {
+              "type": "string"
+            },
+            "duration_minutes": {
+              "type": "integer"
+            },
+            "from_calendar": {
+              "type": "boolean"
+            },
+            "weekdays": {
+              "type": "array",
+              "maxItems": 7,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "sunday",
+                  "monday",
+                  "tuesday",
+                  "wednesday",
+                  "thursday",
+                  "friday",
+                  "saturday"
+                ]
+              }
+            }
+          },
+          "required": [
+            "weekdays",
+            "duration_minutes"
+          ]
+        }
+      },
+      "after": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "start_time": {
+              "type": "string"
+            },
+            "duration_minutes": {
+              "type": "integer"
+            },
+            "from_calendar": {
+              "type": "boolean"
+            },
+            "weekdays": {
+              "type": "array",
+              "maxItems": 7,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "sunday",
+                  "monday",
+                  "tuesday",
+                  "wednesday",
+                  "thursday",
+                  "friday",
+                  "saturday"
+                ]
+              }
+            }
+          },
+          "required": [
+            "weekdays",
+            "duration_minutes"
+          ]
+        }
+      },
+      "added": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "duration_minutes": {
+            "type": "integer"
+          },
+          "from_calendar": {
+            "type": "boolean"
+          },
+          "weekdays": {
+            "type": "array",
+            "maxItems": 7,
+            "items": {
+              "type": "string",
+              "enum": [
+                "sunday",
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday"
+              ]
+            }
+          }
+        },
+        "required": [
+          "weekdays",
+          "duration_minutes"
+        ]
+      },
+      "fixed_activities": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "start_time": {
+              "type": "string"
+            },
+            "duration_minutes": {
+              "type": "integer"
+            },
+            "from_calendar": {
+              "type": "boolean"
+            },
+            "weekdays": {
+              "type": "array",
+              "maxItems": 7,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "sunday",
+                  "monday",
+                  "tuesday",
+                  "wednesday",
+                  "thursday",
+                  "friday",
+                  "saturday"
+                ]
+              }
+            }
+          },
+          "required": [
+            "weekdays",
+            "duration_minutes"
+          ]
+        }
+      },
+      "workout_plan": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "starts_later",
+              "none"
+            ]
+          },
+          "start_date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "My fixed activities",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "name": "log_water",
+  "title": "Log water",
+  "description": "Add water drunk today to the connected Weighlos account, at once and without a question. Returns the day's new total. Only adds, and only water: not for a corrected total and not for drinks with calories.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "How much water was drunk, 50 ml to 5 l per call."
+      },
+      "unit": {
+        "type": "string",
+        "enum": [
+          "l",
+          "ml",
+          "fl_oz"
+        ],
+        "description": "l, ml or fl_oz."
+      },
+      "date": {
+        "type": "string",
+        "description": "Only today, as YYYY-MM-DD. Default today."
+      },
+      "add_again": {
+        "type": "boolean",
+        "description": "true adds the same amount again after an identical call in the last 2 minutes."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
+      }
+    },
+    "required": [
+      "amount",
+      "unit"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "duplicate",
+          "not_possible",
+          "busy",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "date": {
+        "type": "string"
+      },
+      "added_l": {
+        "type": "number"
+      },
+      "water_l": {
+        "type": "number"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "Log water",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

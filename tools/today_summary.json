@@ -1,7 +1,7 @@
 {
   "name": "today_summary",
   "title": "My day",
-  "description": "Read one day of the connected Weighlos account: calories eaten, the day's calorie goal, activity calories and what is left, protein, carbohydrates and fat, water and its goal, activities with minutes and calories, steps, and the day's diary entries with meal and calories. For today or one of the 6 days before.",
+  "description": "Read one day of the connected Weighlos account: calories eaten, the day's calorie goal, activity calories and what is left, protein, carbohydrates and fat, water and its goal, activities with minutes and calories, steps, the day's weight, and the day's diary entries with meal and calories. Entries and activities have a number and, if known, a time. For today or one of the 6 days before.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -11,7 +11,7 @@
       },
       "language": {
         "type": "string",
-        "description": "Answer language: 'de' (German) or 'en' (English). Other languages get English."
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
       }
     }
   },
@@ -30,7 +30,18 @@
         "type": "string",
         "enum": [
           "de",
-          "en"
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
         ]
       },
       "unit_system": {
@@ -73,12 +84,21 @@
       "steps": {
         "type": "integer"
       },
+      "weight_kg": {
+        "type": "number"
+      },
       "activities": {
         "type": "array",
         "maxItems": 30,
         "items": {
           "type": "object",
           "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "time": {
+              "type": "string"
+            },
             "name": {
               "type": "string"
             },
@@ -90,6 +110,7 @@
             }
           },
           "required": [
+            "number",
             "name",
             "minutes",
             "kcal"
@@ -99,6 +120,48 @@
       "entries": {
         "type": "array",
         "maxItems": 30,
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "time": {
+              "type": "string"
+            },
+            "meal": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner",
+                "snack"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "kcal": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "number",
+            "meal",
+            "name",
+            "kcal"
+          ]
+        }
+      },
+      "more_entries": {
+        "type": "integer"
+      },
+      "reserved_kcal": {
+        "type": "integer"
+      },
+      "reservations": {
+        "type": "array",
+        "maxItems": 4,
         "items": {
           "type": "object",
           "properties": {
@@ -124,9 +187,6 @@
             "kcal"
           ]
         }
-      },
-      "more_entries": {
-        "type": "integer"
       },
       "error": {
         "type": "object",

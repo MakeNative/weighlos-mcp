@@ -1,0 +1,281 @@
+{
+  "name": "read_plan",
+  "title": "My meal and workout plan",
+  "description": "Read the running meal plan or workout plan of the connected Weighlos account: one plan week with its days, dishes with kcal, exercises with sets, reps, times and weights, the weekly fixed activities, and what is ticked off. Changes nothing.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "meal",
+          "workout"
+        ]
+      },
+      "date": {
+        "type": "string",
+        "description": "Any day of the wanted week as YYYY-MM-DD. Default today."
+      },
+      "language": {
+        "type": "string",
+        "description": "Answer language as ISO 639-1 code; unsupported ones get English."
+      }
+    },
+    "required": [
+      "kind"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "plan",
+          "none",
+          "busy",
+          "error"
+        ]
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "fr",
+          "es",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv",
+          "da",
+          "fi",
+          "nb",
+          "cs"
+        ]
+      },
+      "unit_system": {
+        "type": "string",
+        "enum": [
+          "metric",
+          "imperial"
+        ]
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "meal",
+          "workout"
+        ]
+      },
+      "plan_name": {
+        "type": "string"
+      },
+      "start_date": {
+        "type": "string"
+      },
+      "repeats": {
+        "type": "boolean"
+      },
+      "week": {
+        "type": "integer"
+      },
+      "made_until": {
+        "type": "string"
+      },
+      "days": {
+        "type": "array",
+        "maxItems": 7,
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "rest_day": {
+              "type": "boolean"
+            },
+            "kcal": {
+              "type": "integer"
+            },
+            "fixed_activities": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "start_time": {
+                    "type": "string"
+                  },
+                  "duration_minutes": {
+                    "type": "integer"
+                  },
+                  "from_calendar": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "duration_minutes"
+                ]
+              }
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "meal": {
+                    "type": "string",
+                    "enum": [
+                      "breakfast",
+                      "lunch",
+                      "dinner",
+                      "snack"
+                    ]
+                  },
+                  "kcal": {
+                    "type": "integer"
+                  },
+                  "sets": {
+                    "type": "integer"
+                  },
+                  "reps": {
+                    "type": "integer"
+                  },
+                  "seconds": {
+                    "type": "integer"
+                  },
+                  "weight_kg": {
+                    "type": "number"
+                  },
+                  "rest_seconds": {
+                    "type": "integer"
+                  },
+                  "ticked_off": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          },
+          "required": [
+            "date"
+          ]
+        }
+      },
+      "fixed_activities": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "start_time": {
+              "type": "string"
+            },
+            "duration_minutes": {
+              "type": "integer"
+            },
+            "from_calendar": {
+              "type": "boolean"
+            },
+            "weekdays": {
+              "type": "array",
+              "maxItems": 7,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "sunday",
+                  "monday",
+                  "tuesday",
+                  "wednesday",
+                  "thursday",
+                  "friday",
+                  "saturday"
+                ]
+              }
+            }
+          },
+          "required": [
+            "weekdays",
+            "duration_minutes"
+          ]
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_input",
+              "implausible_input",
+              "too_long",
+              "rate_limited",
+              "unavailable",
+              "date_in_future",
+              "date_too_old",
+              "ai_unavailable",
+              "auth_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    "required": [
+      "status",
+      "language"
+    ]
+  },
+  "annotations": {
+    "title": "My meal and workout plan",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "securitySchemes": [
+    {
+      "type": "oauth2",
+      "scopes": [
+        "account"
+      ]
+    }
+  ],
+  "_meta": {
+    "securitySchemes": [
+      {
+        "type": "oauth2",
+        "scopes": [
+          "account"
+        ]
+      }
+    ]
+  }
+}

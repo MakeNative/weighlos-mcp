@@ -11,15 +11,17 @@ The Weighlos MCP server brings part of this into ChatGPT, Claude and other progr
 Protocol (MCP). You ask in your normal chat, and the assistant gets the numbers from Weighlos: nutrition facts from the
 Weighlos food catalogue, an AI estimate of a meal, a calorie goal within the health limits of the app, a preview of a
 plan up to a goal weight, meal and workout plans for 1 to 7 days and, with a connected Weighlos account, your food
-diary, your weigh-ins and your current plan.
+diary, your weigh-ins, your running plans and your settings. With the account, the assistant can also add, change and
+delete entries, after a question where something that exists is changed (see
+[With a connected account](#with-a-connected-account)).
 
 | | |
 | --- | --- |
 | Endpoint | `https://api.weighlos.com/mcp` |
 | Transport | Streamable HTTP, stateless, JSON responses |
 | Protocol versions | `2025-11-25`, `2025-06-18`, `2025-03-26` |
-| Languages | English and German: set `language` to `en` or `de`; other languages get English |
-| Units | Metric inputs (kg, cm, g); `log_weight` also takes lb and st |
+| Languages | 13 languages: set `language` to `de`, `en`, `fr`, `es`, `it`, `nl`, `pl`, `pt`, `sv`, `da`, `fi`, `nb` or `cs`; other languages get English |
+| Units | Metric inputs (kg, cm, g); `log_weight` also takes lb and st, `log_water` takes l, ml and fl_oz, `change_diary` takes the units of the entry |
 
 Values are estimates for healthy adults. Weighlos is not a medical device.
 
@@ -37,13 +39,28 @@ This repository holds the documentation, the tool schemas and example conversati
 | [`workout_plan`](tools/workout_plan.json) | Workout plan for 1 to 7 days with exercises from the Weighlos catalogue, with sets, repetitions or seconds, and rest; the Weighlos AI names the plan and its training days | no |
 | [`log_food`](tools/log_food.json) | Adds food and drinks described in words to the food diary, estimated by the Weighlos AI | **yes** |
 | [`log_weight`](tools/log_weight.json) | Adds a weigh-in for a day that has none yet | **yes** |
-| [`today_summary`](tools/today_summary.json) | Reads one day: calories eaten and left, nutrients, water, activity and the diary entries | **yes** |
+| [`today_summary`](tools/today_summary.json) | Reads one day: calories eaten and left, nutrients, water, activity, the day's weight and the diary entries with number and time | **yes** |
 | [`week_progress`](tools/week_progress.json) | Reads the last 7 days: logged days, days within the calorie goal, average calories and weigh-ins | **yes** |
 | [`current_plan`](tools/current_plan.json) | Reads the current plan: phase and week, daily goal, this week's goals and the goal weight with the expected date | **yes** |
+| [`save_plan`](tools/save_plan.json) | Adds a meal, workout or weight-loss plan that Weighlos made in a chat to the account; a running plan of the same kind is replaced only after a yes | **yes** |
+| [`read_plan`](tools/read_plan.json) | Reads the running meal or workout plan: one plan week with dishes and kcal or exercises with sets, repetitions, times and weights, fixed activities and what is ticked off | **yes** |
+| [`change_plan`](tools/change_plan.json) | Changes the running meal or workout plan: swaps, adds and removes dishes and exercises, sets the values of an exercise, makes the workout plan easier or harder; asks first, saves after a yes | **yes** |
+| [`set_fixed_activity`](tools/set_fixed_activity.json) | Adds, changes or removes a weekly fixed activity such as a dance class, which then stands in the workout plan; adding saves at once, the rest asks first | **yes** |
+| [`log_water`](tools/log_water.json) | Adds water drunk today and returns the new total of the day | **yes** |
+| [`change_diary`](tools/change_diary.json) | Corrects or deletes one food entry or weigh-in, or sets today's water total anew; asks first | **yes** |
+| [`log_workout`](tools/log_workout.json) | Ticks off the session of the running workout plan, with sets, repetitions and weights if named, or logs another sport | **yes** |
+| [`change_workout_log`](tools/change_workout_log.json) | Corrects or deletes logged training and sport entries, and shows what was logged on a day; asks first | **yes** |
+| [`read_profile`](tools/read_profile.json) | Reads the daily calorie goal, way of eating, allergies, dislikes and injured body areas | **yes** |
+| [`change_profile`](tools/change_profile.json) | Changes these settings; a new allergy, dislike or injured area saves at once, everything else asks first | **yes** |
+| [`read_own_items`](tools/read_own_items.json) | Reads the person's own exercises and saved own dishes | **yes** |
+| [`save_own_item`](tools/save_own_item.json) | Creates an own exercise or an own dish; changing or deleting an own exercise asks first, own dishes can only be created here | **yes** |
 
-Under a plan from `meal_plan`, `workout_plan` or `sample_plan`, an "Add to Weighlos" link opens the plan in the app.
-Answers with a result from `lookup_food`, `estimate_meal` and `calorie_target` end with a "Continue in Weighlos" link to
-www.weighlos.app. Answers of the account tools have no link.
+Under a plan from `meal_plan`, `workout_plan` or `sample_plan`, an "Add to Weighlos" link opens the plan in the app, or
+on our website when the app is not installed. Answers from `lookup_food`, `estimate_meal` and `calorie_target` end with a
+"Continue in Weighlos" link to www.weighlos.app, also when nothing was found; so does a plan request that ends without a
+plan. Refusals for safety reasons (under 18, pregnancy or breastfeeding) and answers of the account tools have no link.
+
+Notice about our own promotion: results of lookup_food, estimate_meal and calorie_target end with a "Continue in Weighlos" link to www.weighlos.app, and plans from meal_plan, workout_plan and sample_plan end with an "Add to Weighlos" link that opens the plan in the Weighlos app, or on our website when the app is not installed. These links promote our own app, which also offers a paid subscription. Results carry no affiliate links and no third-party ads.
 
 ### Plan names
 
@@ -76,13 +93,19 @@ ignored.
 | `lookup_food`, `calorie_target` | true | false | true | false | `noauth` |
 | `estimate_meal` | true | false | false | false | `noauth` |
 | `sample_plan`, `meal_plan`, `workout_plan` | false | false | false | false | `noauth` |
-| `log_food` | false | false | false | false | `oauth2`, scope `account` |
+| `log_food`, `log_water`, `log_workout` | false | false | false | false | `oauth2`, scope `account` |
 | `log_weight` | false | false | true | false | `oauth2`, scope `account` |
-| `today_summary`, `week_progress`, `current_plan` | true | false | true | false | `oauth2`, scope `account` |
+| `today_summary`, `week_progress`, `current_plan`, `read_plan`, `read_profile`, `read_own_items` | true | false | true | false | `oauth2`, scope `account` |
+| `save_plan`, `change_plan`, `set_fixed_activity`, `change_diary`, `change_workout_log`, `change_profile`, `save_own_item` | false | true | true | false | `oauth2`, scope `account` |
 
 `meal_plan` and `workout_plan` are not read-only because each call creates one new anonymous plan record, and
 `sample_plan` because it may keep a name and a description for its link. None of them changes or deletes anything.
-`log_food` and `log_weight` only add entries and never change or delete one.
+`log_food`, `log_weight`, `log_water` and `log_workout` only add entries and never change or delete one. The seven tools
+with `destructiveHint` true can replace, change or delete what is already in the account (a running plan, a diary
+entry, a weigh-in, logged training, a setting, an own exercise); they do it only after a question that shows before and
+after, and the answer to it carries a `confirmation` that the assistant sends back with the same values (see
+[With a connected account](#with-a-connected-account)). `save_plan`, `set_fixed_activity`, `change_profile` and
+`save_own_item` also save at once what only adds something.
 
 ## Connect
 
@@ -118,8 +141,8 @@ For the account tools, Claude Code opens the sign-in in the browser. Because Cla
 Adding a custom MCP server works only in ChatGPT in the browser, and the menu names can change. Which ChatGPT plans
 support it, and with which access, is described in OpenAI's
 [Developer mode, apps and full MCP connectors in ChatGPT](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta).
-With read-only access, the tools that create or add something (`meal_plan`, `workout_plan`, `log_food`, `log_weight`)
-may not be available.
+With read-only access, the tools that are not read-only (`meal_plan`, `workout_plan`, `log_food`, `log_weight` and the
+other account tools that add, change or delete something) may not be available.
 
 If you connected Weighlos without sign-in before, remove it once and add it again with OAuth.
 
@@ -160,9 +183,15 @@ client registration at `/oauth/register`.
 
 **Sign-in and consent.** The authorization endpoint opens a Weighlos page. You sign in with email and password or with
 Google, Apple or Facebook, and agree on a consent page. The page names the program, what it may read (food diary with
-calories and nutrients, weight and weight history, calorie goal, water and activity, plan) and what it may add (food
-and drinks, weight), that this is health data, and that the data goes to the provider of the program, also outside the
-EU, where it is not guaranteed to be protected as well as in the EU. Weighlos asks again for every new connection. Your
+calories and nutrients, weight and weight history, calorie goal, water and activity with the sets, repetitions and
+weights of your sessions, weight-loss plan, running meal and workout plan with its fixed activities, way of eating,
+allergies, dislikes, injured body areas, own exercises and dishes) and what it may add, change and delete (food, drinks
+and water in the diary, weight, training and other sport, plans from the chat, the running meal and workout plan and the
+fixed activities, calorie goal, way of eating, allergies, dislikes and injured body areas, own exercises and dishes),
+that this is health data, and that the data goes to the provider of the program, also outside the EU, where it is not
+guaranteed to be protected as well as in the EU. The page does not promise a question before every change, because some
+things are saved at once (see [With a connected account](#with-a-connected-account)). Weighlos asks again for every
+new connection. Your
 password is entered only on the Weighlos page, never in the chat.
 
 **Tokens and connections.**
@@ -171,6 +200,8 @@ password is entered only on the Weighlos page, never in the chat.
   connection ends.
 - A connection ends after 90 days without use, when the program revokes its token, or when the same program connects
   the same account again.
+- Connections made with an earlier version of the consent text have all tools, also the newer ones, without agreeing
+  again or signing out. The server does not read the stored version of the text when it answers a call.
 - Keys are stored only as hashes and are deleted when the connection ends.
 - Calling an account tool without a valid token returns an authentication challenge (HTTP 401 with
   `WWW-Authenticate`), or a tool error that makes the program show its own connect button.
@@ -211,11 +242,31 @@ The full text is in the Weighlos privacy policy:
   EU, it is not guaranteed that your data is protected as well as in the EU.
 - When you log food, the Weighlos AI estimates it from your text. The text goes to the AI service that the app uses for
   estimates, Anthropic by default: without your name, but with a pseudonymous identifier of your account (a keyed hash
-  of the user ID). A transfer to the USA is based on the standard contractual clauses of the European Commission. If
-  Weighlos asks a question before logging, the provisional estimate with your text stays on the server for at most 30
-  minutes.
-- What is logged through the connection is stored in your account like an entry from the app. It stays in your diary
-  after you disconnect; you can change or delete it in the app.
+  of the user ID). The same holds for the name and ingredients of an own dish that `save_own_item` creates without
+  calories per portion. A transfer to the USA is based on the standard contractual clauses of the European Commission.
+  If Weighlos asks a question before logging, the provisional estimate with your text stays on the server for at most
+  30 minutes. Own exercises, water, training and settings go to no AI service of Weighlos.
+- What the assistant **reads**: your diary entries of a day with their numbers and times, your weigh-ins, calorie goal,
+  water, activity, your weight-loss plan and your running meal and workout plan with dishes, exercises, fixed
+  activities and what is ticked off, the sets, repetitions, times and weights of logged training, your daily calorie
+  goal, way of eating, allergies, dislikes and injured body areas, and your own exercises and dishes. Of fixed
+  activities from your calendar it sees only weekday, time and duration, never the title. It never sees pregnancy,
+  eating disorders, illnesses or what the trainer has remembered about you, and `read_profile` shows no age or height.
+- What the assistant **writes**: food and drinks, a weigh-in for a day that has none, water of today, training and other
+  sport, plans from the chat, fixed activities, new allergies, dislikes and injured body areas, and own exercises and
+  dishes. These are saved at once, as an entry from the app.
+- What the assistant **changes and deletes**: diary entries, weigh-ins, the water total of today, logged training and
+  sport entries, the running meal and workout plan, fixed activities, a running plan of the same kind that `save_plan`
+  replaces, the calorie goal, way of eating and focuses, removed allergies, dislikes and injured areas, and own
+  exercises (a deleted own exercise leaves all plans and takes its logged results with it; sport entries stay). Own
+  dishes can be changed and deleted only in the app. Deleted things are gone, as in the app.
+- **Confirmation.** For everything that changes, replaces or deletes what already exists, and for the calorie goal and
+  the way of eating, the first call saves nothing. The answer holds a question that shows before and after and a
+  `confirmation`; the assistant has to show you the question and call again with the confirmation only after you
+  agreed. Weighlos cannot check that you said yes: the chat program does. The second call is saved only if the
+  question still fits the account, the day and the content.
+- What is logged or changed through the connection is stored in your account like an entry from the app. It stays in
+  your diary after you disconnect; you can change or delete it in the app.
 - For every connection, Weighlos keeps a record of your consent (program, client ID, platform, redirect address, time
   of consent, version and language of the consent text, start, last use, end and reason) until the account is deleted.
 - The sign-in page sets one technically necessary cookie for at most 30 minutes and no measurement or advertising
@@ -229,6 +280,9 @@ The full text is in the section
 [Plans in the chat](https://www.weighlos.app/privacy-policy#ai-assistants-plans) of the privacy policy.
 
 - `meal_plan`, `workout_plan` and `sample_plan` need no account and use no account data, also with a connected account.
+  With one, the answer only adds a sentence that the assistant can add the plan to the account (`save_hint`).
+- `save_plan` takes the link or the code of such a plan and adds it to your account like the app does; it keeps nothing
+  new on the server. A plan that the assistant wrote itself in the chat cannot be saved.
 - Weighlos keeps a meal or workout plan for 30 days so that the link can show it: the plan itself with its name and
   short description, if it has them, its kind, the program, the language, the number of days, the day it was made and
   the last day of the link. It does not keep your name, account, IP address, User-Agent, time of day, age, height,
@@ -265,10 +319,21 @@ The full text is in the section
   the Weighlos catalogue and the total is only rough.
 - `meal_plan` and `workout_plan`: 1 to 7 days, the answer comes within 45 seconds, and there is a daily number of AI
   plans for all users together. Every call makes a new plan. Keto and paleo meal plans may be available only in the app.
-- Account tools: logging and reading work for today and the 6 days before. `log_food` and `log_weight` only add, never
-  change or delete. `log_weight` never replaces a weigh-in and saves a weight far from the last one only after
-  confirmation. The same food within 2 minutes is added again only on request. `log_food` counts towards the AI
-  allowance of the account and may ask up to three questions before it logs.
+- Account tools: food, weight, training and other sport work for today and the 6 days before; water only for today.
+  `log_food`, `log_weight`, `log_water` and `log_workout` only add, never change or delete. `log_weight` never replaces
+  a weigh-in and saves a weight far from the last one only after confirmation. The same food, the same amount of water
+  or the same sport within 2 minutes is added again only on request. `log_food` counts towards the AI allowance of the
+  account and may ask up to three questions before it logs; `save_own_item` counts towards it when it estimates an own
+  dish.
+- Changing and deleting: `change_plan`, `set_fixed_activity` (except adding), `change_diary`, `change_workout_log`,
+  `save_own_item` (change and delete of an exercise) and `change_profile` (except adding an allergy, dislike or injured
+  area) ask first and save only with the `confirmation`. One call of `change_plan` takes up to 20 changes, `change_diary`
+  one entry.
+- Per account: at most 10 fixed activities, 30 allergies and 30 dislikes. `log_water` takes 50 ml to 5 l per call.
+  `read_own_items` shows at most 20 of each kind.
+- The calorie goal in `change_profile` and the changes of `change_plan` keep the health limits of the app. If something
+  does not fit the settings of the account, the answer says so without naming the reason (an injury, an illness, an
+  allergy).
 - Requests are limited per IP address and, for the account tools, per account. Above the limit, the server answers
   "too many requests".
 
@@ -278,6 +343,7 @@ The full text is in the section
 - [Calorie goal and plan preview](examples/calorie-goal-and-plan-preview.md) (`calorie_target`, `sample_plan`)
 - [Meal and workout plans](examples/meal-and-workout-plans.md) (`meal_plan`, `workout_plan`)
 - [Your account in the chat](examples/account.md) (`log_food`, `log_weight`, `today_summary`, `week_progress`, `current_plan`)
+- [Changing your account in the chat](examples/account-changes.md) (`save_plan`, `read_plan`, `change_plan`, `set_fixed_activity`, `log_water`, `change_diary`, `log_workout`, `change_workout_log`, `read_profile`, `change_profile`, `read_own_items`, `save_own_item`)
 
 ## Support
 
